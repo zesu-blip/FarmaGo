@@ -8,6 +8,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<FarmaGoDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddScoped<IIlacServisi, IlacServisi>();
+builder.Services.AddScoped<IEczaneServisi, EczaneServisi>();
 
 var app = builder.Build();
 
