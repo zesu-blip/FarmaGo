@@ -1,0 +1,44 @@
+﻿@model FarmaGo.ViewModels.IlacDetayViewModel
+@{
+    ViewData["Title"] = Model.Ad;
+}
+
+<a asp-action="Index" class="btn btn-link ps-0">← İlaçlara dön</a>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <span class="badge bg-light text-success border mb-2">@Model.KategoriAdi</span>
+        <h2>@Model.Ad</h2>
+        <p class="text-muted">@Model.Aciklama</p>
+        <p class="fs-4 fw-bold mb-2">@Model.Fiyat.ToString("N2") ₺</p>
+        @if (Model.ReceteGerekliMi)
+        {
+            <span class="badge bg-secondary">Reçete gerekli</span>
+        }
+    </div>
+</div>
+
+<h4 class="mb-3">Bulunduğu eczaneler</h4>
+
+@if (!Model.Eczaneler.Any())
+{
+    <div class="alert alert-info">Bu ilaç henüz hiçbir eczanede kayıtlı değil.</div>
+}
+
+<div class="row row-cols-1 row-cols-md-2 g-3">
+    @foreach (var eczane in Model.Eczaneler)
+    {
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h5 class="card-title">@eczane.EczaneAdi</h5>
+                        <span class="badge @eczane.StokRenk">@eczane.StokYazisi</span>
+                    </div>
+                    <p class="mb-1 small">@eczane.AcikAdres</p>
+                    <p class="mb-0 small text-muted">@eczane.Telefon</p>
+                </div>
+            </div>
+        </div>
+    }
+</div>

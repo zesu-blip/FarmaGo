@@ -1,0 +1,55 @@
+﻿@model FarmaGo.ViewModels.IlacListeViewModel
+@{
+    ViewData["Title"] = "İlaçlar";
+}
+
+<h2 class="mb-3">İlaçlar</h2>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-6">
+        <input type="text" name="arama" value="@Model.Arama" class="form-control" placeholder="İlaç adı ara..." />
+    </div>
+    <div class="col-md-4">
+        <select name="kategoriId" class="form-select">
+            <option value="">Tüm kategoriler</option>
+            @foreach (var k in Model.Kategoriler)
+            {
+                <option value="@k.Id" selected="@(Model.KategoriId == k.Id)">@k.Ad</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-success w-100">Ara</button>
+    </div>
+</form>
+
+@if (!Model.Ilaclar.Any())
+{
+    <div class="alert alert-info">Aradığınız ilaç bulunamadı.</div>
+}
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3">
+    @foreach (var ilac in Model.Ilaclar)
+    {
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <span class="badge bg-light text-success border mb-2">@ilac.KategoriAdi</span>
+                    <h5 class="card-title">@ilac.Ad</h5>
+                    <p class="card-text text-muted small">@ilac.Aciklama</p>
+                    <p class="fw-bold mb-2">@ilac.Fiyat.ToString("N2") ₺</p>
+                    <span class="badge @ilac.StokRenk">@ilac.StokYazisi</span>
+                    @if (ilac.ReceteGerekliMi)
+                    {
+                        <span class="badge bg-secondary">Reçete gerekli</span>
+                    }
+                    @if (ilac.StoktaVar)
+                    {
+                        <p class="small text-muted mt-2 mb-0">@ilac.EczaneSayisi eczanede mevcut</p>
+                    }
+                    <a asp-action="Detay" asp-route-id="@ilac.Id" class="btn btn-outline-success btn-sm mt-3">Detay</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
