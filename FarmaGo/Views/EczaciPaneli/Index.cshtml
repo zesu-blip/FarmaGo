@@ -1,0 +1,77 @@
+﻿@model FarmaGo.ViewModels.EczaciStokViewModel
+@{
+    ViewData["Title"] = "Eczacı Paneli";
+}
+
+@if (Model.EczaneAdi == null)
+{
+    <div class="alert alert-warning">Hesabına bağlı bir eczane yok. Lütfen yönetici ile iletişime geç.</div>
+    return;
+}
+
+<h2 class="mb-0">Stok Yönetimi</h2>
+<p class="text-muted">@Model.EczaneAdi</p>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+@if (Model.DikkatSayisi > 0)
+{
+    <div class="alert alert-warning">
+        <strong>Dikkat:</strong> @Model.DikkatSayisi ilacın stoğu azaldı ya da tükendi.
+    </div>
+}
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>İlaç</th>
+                <th>Mevcut stok</th>
+                <th>Kritik seviye</th>
+                <th>Durum</th>
+                <th>Yeni miktar</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model.Stoklar)
+            {
+                <tr class="@(s.Tukendi ? "table-danger" : s.Kritik ? "table-warning" : "")">
+                    <td>@s.IlacAdi</td>
+                    <td>@s.Miktar</td>
+                    <td>@s.KritikSeviye</td>
+                    <td>
+                        @if (s.Tukendi)
+                        {
+                            <span class="badge bg-danger">Tükendi</span>
+                        }
+                        else if (s.Kritik)
+                        {
+
+                            <span class="badge bg-warning text-dark">Az kaldı</span>
+                        }
+                        else
+                        {
+
+                            <span class="badge bg-success">Yeterli</span>
+                        }
+                    </td>
+                    <td>
+                        <form asp-action="Guncelle" method="post" class="d-flex gap-2">
+                            <input type="hidden" name="stokId" value="@s.StokId" />
+                            <input type="number" name="yeniMiktar" value="@s.Miktar" min="0"
+                                   class="form-control form-control-sm" style="width: 100px;" />
+                            <button type="submit" class="btn btn-sm btn-success">Güncelle</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
