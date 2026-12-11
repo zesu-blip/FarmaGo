@@ -34,6 +34,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddScoped<IIlacServisi, IlacServisi>();
 builder.Services.AddScoped<IEczaneServisi, EczaneServisi>();
 builder.Services.AddScoped<IStokServisi, StokServisi>();
+builder.Services.AddScoped<IAdresServisi, AdresServisi>();
 
 var app = builder.Build();
 
