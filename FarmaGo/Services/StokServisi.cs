@@ -1,4 +1,5 @@
-﻿using FarmaGo.Data;
+﻿using System.Globalization;
+using FarmaGo.Data;
 using FarmaGo.Models;
 using FarmaGo.ViewModels;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -12,6 +13,8 @@ namespace FarmaGo.Services
         bool StokGuncelle(string eczaciId, int stokId, int yeniMiktar);
         IlacEkleViewModel EkleFormuHazirla();
         (bool Basarili, string Mesaj) IlacEkle(string eczaciId, IlacEkleViewModel model, decimal fiyat);
+        IlacDuzenleViewModel? DuzenleFormuGetir(string eczaciId, int stokId);
+        (bool Basarili, string Mesaj) IlacDuzenle(string eczaciId, IlacDuzenleViewModel model, decimal fiyat);
     }
 
     public class StokServisi : IStokServisi
@@ -71,10 +74,7 @@ namespace FarmaGo.Services
         {
             return new IlacEkleViewModel
             {
-                Kategoriler = _db.IlacKategorileri
-                    .OrderBy(k => k.Ad)
-                    .Select(k => new SelectListItem { Value = k.Id.ToString(), Text = k.Ad })
-                    .ToList()
+                Kategoriler = KategoriListesi()
             };
         }
 
@@ -124,6 +124,63 @@ namespace FarmaGo.Services
             return yeniIlac
                 ? (true, "Yeni ilaç eklendi ve stoğuna kaydedildi.")
                 : (true, "Bu ilaç kataloğda zaten vardı, eczanenin stoğuna eklendi.");
+        }
+
+        // Düzenleme formunu mevcut bilgilerle doldurur. İlaç bu eczacının stoğunda değilse null döner.
+        public IlacDuzenleViewModel? DuzenleFormuGetir(string eczaciId, int stokId)
+        {
+            var stok = _db.Stoklar
+                .Include(s => s.Eczane)
+                .Include(s => s.Ilac)
+                .FirstOrDefault(s => s.Id == stokId);
+
+            if (stok == null || stok.Eczane == null || stok.Ilac == null || stok.Eczane.EczaciId != eczaciId)
+                return null;
+
+            return new IlacDuzenleViewModel
+            {
+                StokId = stok.Id,
+                IlacAdi = stok.Ilac.Ad,
+                Aciklama = stok.Ilac.Aciklama,
+                // Türkçe yazımla göster: 45,90
+                FiyatMetni = stok.Ilac.Fiyat.ToString("0.00", CultureInfo.GetCultureInfo("tr-TR")),
+                KategoriId = stok.Ilac.KategoriId,
+                ReceteGerekliMi = stok.Ilac.ReceteGerekliMi,
+                KritikSeviye = stok.KritikSeviye,
+                Kategoriler = KategoriListesi()
+            };
+        }
+
+        public (bool Basarili, string Mesaj) IlacDuzenle(string eczaciId, IlacDuzenleViewModel model, decimal fiyat)
+        {
+            var stok = _db.Stoklar
+                .Include(s => s.Eczane)
+                .Include(s => s.Ilac)
+                .FirstOrDefault(s => s.Id == model.StokId);
+
+            // Başka eczanenin ilacını değiştirmeye çalışırsa engelle
+            if (stok == null || stok.Eczane == null || stok.Ilac == null || stok.Eczane.EczaciId != eczaciId)
+                return (false, "Bu ilacı düzenleme yetkin yok.");
+
+            if (!_db.IlacKategorileri.Any(k => k.Id == model.KategoriId))
+                return (false, "Seçilen kategori bulunamadı.");
+
+            stok.Ilac.Aciklama = string.IsNullOrWhiteSpace(model.Aciklama) ? null : model.Aciklama.Trim();
+            stok.Ilac.Fiyat = fiyat;
+            stok.Ilac.KategoriId = model.KategoriId;
+            stok.Ilac.ReceteGerekliMi = model.ReceteGerekliMi;
+            stok.KritikSeviye = model.KritikSeviye;
+
+            _db.SaveChanges();
+            return (true, "İlaç bilgileri güncellendi.");
+        }
+
+        private List<SelectListItem> KategoriListesi()
+        {
+            return _db.IlacKategorileri
+                .OrderBy(k => k.Ad)
+                .Select(k => new SelectListItem { Value = k.Id.ToString(), Text = k.Ad })
+                .ToList();
         }
     }
 }

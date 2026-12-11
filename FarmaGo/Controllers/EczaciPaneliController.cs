@@ -73,6 +73,42 @@ namespace FarmaGo.Controllers
             return RedirectToAction("Index");
         }
 
+        // ---------- İLAÇ DÜZENLEME ----------
+        // Adres: /EczaciPaneli/IlacDuzenle?stokId=3
+        [HttpGet]
+        public IActionResult IlacDuzenle(int stokId)
+        {
+            var model = _stokServisi.DuzenleFormuGetir(KullaniciId, stokId);
+            if (model == null) return NotFound();   // yok ya da bu eczacıya ait değil
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult IlacDuzenle(IlacDuzenleViewModel model)
+        {
+            if (!FiyatCoz(model.FiyatMetni, out decimal fiyat))
+                ModelState.AddModelError(nameof(model.FiyatMetni), "Geçerli bir fiyat girin (örn. 45,90).");
+
+            if (!ModelState.IsValid)
+            {
+                model.Kategoriler = _stokServisi.EkleFormuHazirla().Kategoriler;
+                return View(model);
+            }
+
+            var (basarili, mesaj) = _stokServisi.IlacDuzenle(KullaniciId, model, fiyat);
+
+            if (!basarili)
+            {
+                ModelState.AddModelError(string.Empty, mesaj);
+                model.Kategoriler = _stokServisi.EkleFormuHazirla().Kategoriler;
+                return View(model);
+            }
+
+            TempData["Mesaj"] = mesaj;
+            return RedirectToAction("Index");
+        }
+
         // "45,90" ya da "45.90" yazısını sayıya çevirir
         private static bool FiyatCoz(string? metin, out decimal fiyat)
         {
