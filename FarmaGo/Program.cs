@@ -30,15 +30,26 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
 });
 
+// Oturum (session): sepet burada tutulur
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(60);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+builder.Services.AddHttpContextAccessor();
+
 // Servislerimiz
 builder.Services.AddScoped<IIlacServisi, IlacServisi>();
 builder.Services.AddScoped<IEczaneServisi, EczaneServisi>();
 builder.Services.AddScoped<IStokServisi, StokServisi>();
 builder.Services.AddScoped<IAdresServisi, AdresServisi>();
+builder.Services.AddScoped<ISepetServisi, SepetServisi>();
 
 var app = builder.Build();
 
-// Uygulama açılırken örnek verileri, rolleri ve admin hesabını hazırla
+// Uygulama açılırken örnek verileri, rolleri ve deneme hesaplarını hazırla
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<FarmaGoDbContext>();
@@ -54,6 +65,8 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+
+app.UseSession();
 
 // Sıra önemli: önce kimlik doğrulama, sonra yetkilendirme
 app.UseAuthentication();

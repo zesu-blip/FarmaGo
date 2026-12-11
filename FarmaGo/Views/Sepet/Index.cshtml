@@ -1,0 +1,85 @@
+﻿@model FarmaGo.ViewModels.SepetViewModel
+@{
+    ViewData["Title"] = "Sepetim";
+}
+
+<h2 class="mb-3">Sepetim</h2>
+
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+@if (Model.Bos)
+{
+    <div class="alert alert-info">Sepetin boş.</div>
+    <a asp-controller="Ilaclar" asp-action="Index" class="btn btn-success">İlaçlara göz at</a>
+    return;
+}
+
+<p class="text-muted">Eczane: <strong>@Model.EczaneAdi</strong></p>
+
+@if (Model.ReceteGerekliVar)
+{
+    <div class="alert alert-warning">
+        Sepetinde reçete gerektiren ilaç var. Sipariş verebilmek için onaylı bir reçeten olması gerekecek.
+    </div>
+}
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>İlaç</th>
+                <th>Fiyat</th>
+                <th>Adet</th>
+                <th>Tutar</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model.Satirlar)
+            {
+                <tr>
+                    <td>
+                        @s.IlacAdi
+                        @if (s.ReceteGerekliMi)
+                        {
+                            <span class="badge bg-secondary ms-1">Reçete gerekli</span>
+                        }
+                    </td>
+                    <td>@s.BirimFiyat.ToString("N2") ₺</td>
+                    <td>
+                        <form asp-action="AdetGuncelle" method="post" class="d-flex gap-2">
+                            <input type="hidden" name="ilacId" value="@s.IlacId" />
+                            <input type="number" name="adet" value="@s.Adet" min="0"
+                                   class="form-control form-control-sm" style="width: 80px;" />
+                            <button type="submit" class="btn btn-sm btn-outline-success">Güncelle</button>
+                        </form>
+                    </td>
+                    <td>@s.AraToplam.ToString("N2") ₺</td>
+                    <td>
+                        <form asp-action="Cikar" method="post">
+                            <input type="hidden" name="ilacId" value="@s.IlacId" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Çıkar</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="3" class="text-end">Toplam</th>
+                <th>@Model.Toplam.ToString("N2") ₺</th>
+                <th></th>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<div class="d-flex gap-2">
+    <form asp-action="Bosalt" method="post">
+        <button type="submit" class="btn btn-outline-secondary">Sepeti boşalt</button>
+    </form>
+    <a asp-controller="Ilaclar" asp-action="Index" class="btn btn-outline-success">Alışverişe devam et</a>
+</div>

@@ -5,6 +5,11 @@
 
 <a asp-action="Index" class="btn btn-link ps-0">← İlaçlara dön</a>
 
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
 <div class="card shadow-sm mb-4">
     <div class="card-body">
         <span class="badge bg-light text-success border mb-2">@Model.KategoriAdi</span>
@@ -36,7 +41,23 @@
                         <span class="badge @eczane.StokRenk">@eczane.StokYazisi</span>
                     </div>
                     <p class="mb-1 small">@eczane.AcikAdres</p>
-                    <p class="mb-0 small text-muted">@eczane.Telefon</p>
+                    <p class="mb-2 small text-muted">@eczane.Telefon</p>
+
+                    @if (eczane.StoktaVar)
+                    {
+                        if (User.IsInRole("Musteri"))
+                        {
+                            <form asp-controller="Sepet" asp-action="Ekle" method="post">
+                                <input type="hidden" name="eczaneId" value="@eczane.EczaneId" />
+                                <input type="hidden" name="ilacId" value="@Model.Id" />
+                                <button type="submit" class="btn btn-sm btn-success">Sepete ekle</button>
+                            </form>
+                        }
+                        else if (User.Identity?.IsAuthenticated != true)
+                        {
+                            <a asp-controller="Hesap" asp-action="Giris" class="btn btn-sm btn-outline-success">Sipariş için giriş yap</a>
+                        }
+                    }
                 </div>
             </div>
         </div>
