@@ -1,0 +1,44 @@
+﻿@model FarmaGo.ViewModels.ReceteYukleViewModel
+@{
+    ViewData["Title"] = "Reçete Yükle";
+}
+
+<a asp-action="Index" class="btn btn-link ps-0">← Reçetelerime dön</a>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="mb-3">Reçete Yükle</h3>
+
+                <form asp-action="Yukle" method="post" enctype="multipart/form-data">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="EczaneId" class="form-label"></label>
+                        <select asp-for="EczaneId" asp-items="Model.Eczaneler" class="form-select">
+                            <option value="0">Seçin...</option>
+                        </select>
+                        <span asp-validation-for="EczaneId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Dosya" class="form-label"></label>
+                        <input asp-for="Dosya" class="form-control" accept=".pdf,.jpg,.jpeg,.png" />
+                        <span asp-validation-for="Dosya" class="text-danger"></span>
+                    </div>
+
+                    <p class="small text-muted">
+                        Reçeten sadece senin ve seçtiğin eczanenin eczacısının görebileceği özel bir alanda saklanır.
+                    </p>
+
+                    <button type="submit" class="btn btn-success">Yükle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

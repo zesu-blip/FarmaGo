@@ -249,6 +249,12 @@ namespace FarmaGo.Migrations
                     b.Property<int>("Durum")
                         .HasColumnType("int");
 
+                    b.Property<string>("EczaciNotu")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("EczaneId")
+                        .HasColumnType("int");
+
                     b.Property<string>("MusteriId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
@@ -256,10 +262,15 @@ namespace FarmaGo.Migrations
                     b.Property<DateTime>("OlusturmaTarihi")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("OrijinalDosyaAdi")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ReceteKodu")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("EczaneId");
 
                     b.HasIndex("MusteriId");
 
@@ -585,11 +596,17 @@ namespace FarmaGo.Migrations
 
             modelBuilder.Entity("FarmaGo.Models.Recete", b =>
                 {
+                    b.HasOne("FarmaGo.Models.Eczane", "Eczane")
+                        .WithMany()
+                        .HasForeignKey("EczaneId");
+
                     b.HasOne("FarmaGo.Models.Musteri", "Musteri")
                         .WithMany("Receteler")
                         .HasForeignKey("MusteriId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Eczane");
 
                     b.Navigation("Musteri");
                 });

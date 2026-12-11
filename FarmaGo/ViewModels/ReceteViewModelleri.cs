@@ -1,0 +1,57 @@
+﻿using System.ComponentModel.DataAnnotations;
+using FarmaGo.Models.Enums;
+using Microsoft.AspNetCore.Mvc.Rendering;
+
+namespace FarmaGo.ViewModels
+{
+    // Durum yazısı ve rengi tek yerden gelsin diye
+    public static class ReceteDurumMetni
+    {
+        public static string Yazi(ReceteDurumu durum) => durum switch
+        {
+            ReceteDurumu.Beklemede => "Beklemede",
+            ReceteDurumu.Inceleniyor => "İnceleniyor",
+            ReceteDurumu.Onaylandi => "Onaylandı",
+            ReceteDurumu.Reddedildi => "Reddedildi",
+            _ => ""
+        };
+
+        public static string Renk(ReceteDurumu durum) => durum switch
+        {
+            ReceteDurumu.Beklemede => "bg-secondary",
+            ReceteDurumu.Inceleniyor => "bg-info text-dark",
+            ReceteDurumu.Onaylandi => "bg-success",
+            ReceteDurumu.Reddedildi => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+
+    public class ReceteYukleViewModel
+    {
+        [Required(ErrorMessage = "Lütfen bir dosya seç.")]
+        [Display(Name = "Reçete dosyası (PDF, JPG veya PNG, en fazla 5 MB)")]
+        public IFormFile? Dosya { get; set; }
+
+        [Range(1, int.MaxValue, ErrorMessage = "Lütfen reçetenin gönderileceği eczaneyi seç.")]
+        [Display(Name = "Eczane")]
+        public int EczaneId { get; set; }
+
+        public List<SelectListItem> Eczaneler { get; set; } = new();
+    }
+
+    // Reçetelerim listesindeki satır
+    public class ReceteSatiri
+    {
+        public int Id { get; set; }
+        public DateTime Tarih { get; set; }
+        public string EczaneAdi { get; set; } = string.Empty;
+        public string? OrijinalDosyaAdi { get; set; }
+        public string? ReceteKodu { get; set; }
+        public bool DosyaVar { get; set; }
+        public string? EczaciNotu { get; set; }
+        public ReceteDurumu Durum { get; set; }
+
+        public string DurumYazisi => ReceteDurumMetni.Yazi(Durum);
+        public string DurumRenk => ReceteDurumMetni.Renk(Durum);
+    }
+}

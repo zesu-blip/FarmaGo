@@ -1,0 +1,55 @@
+﻿@model List<FarmaGo.ViewModels.ReceteSatiri>
+@{
+    ViewData["Title"] = "Reçetelerim";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Reçetelerim</h2>
+    <a asp-action="Yukle" class="btn btn-success">+ Yeni reçete yükle</a>
+</div>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz yüklediğin bir reçete yok.</div>
+    return;
+}
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Tarih</th>
+                <th>Eczane</th>
+                <th>Dosya</th>
+                <th>Durum</th>
+                <th>Eczacı notu</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>@r.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@r.EczaneAdi</td>
+                    <td>
+                        @if (r.DosyaVar)
+                        {
+                            <a asp-action="Dosya" asp-route-id="@r.Id" target="_blank" rel="noopener">@r.OrijinalDosyaAdi</a>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Kod: @r.ReceteKodu</span>
+                        }
+                    </td>
+                    <td><span class="badge @r.DurumRenk">@r.DurumYazisi</span></td>
+                    <td class="small">@r.EczaciNotu</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
