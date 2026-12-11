@@ -1,0 +1,43 @@
+﻿@model List<FarmaGo.ViewModels.SiparisOzetSatiri>
+@{
+    ViewData["Title"] = "Siparişlerim";
+}
+
+<h2 class="mb-3">Siparişlerim</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz siparişin yok.</div>
+    <a asp-controller="Ilaclar" asp-action="Index" class="btn btn-success">İlaçlara göz at</a>
+    return;
+}
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Sipariş</th>
+                <th>Tarih</th>
+                <th>Eczane</th>
+                <th>Tutar</th>
+                <th>Durum</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td>#@s.Id</td>
+                    <td>@s.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@s.EczaneAdi</td>
+                    <td>@s.Toplam.ToString("N2") ₺</td>
+                    <td><span class="badge @s.DurumRenk">@s.DurumYazisi</span></td>
+                    <td>
+                        <a asp-action="Detay" asp-route-id="@s.Id" class="btn btn-sm btn-outline-success">Detay</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -10,19 +10,28 @@ namespace FarmaGo.Controllers
     public class SiparislerController : Controller
     {
         private readonly ISiparisServisi _siparisServisi;
+        private readonly ISiparisYonetimServisi _yonetimServisi;
         private readonly ISepetServisi _sepetServisi;
         private readonly IAdresServisi _adresServisi;
 
         public SiparislerController(ISiparisServisi siparisServisi,
+                                    ISiparisYonetimServisi yonetimServisi,
                                     ISepetServisi sepetServisi,
                                     IAdresServisi adresServisi)
         {
             _siparisServisi = siparisServisi;
+            _yonetimServisi = yonetimServisi;
             _sepetServisi = sepetServisi;
             _adresServisi = adresServisi;
         }
 
         private string KullaniciId => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
+
+        // Adres: /Siparisler  (Siparişlerim)
+        public IActionResult Index()
+        {
+            return View(_yonetimServisi.MusteriSiparisleri(KullaniciId));
+        }
 
         // Sipariş onay sayfası
         [HttpGet]

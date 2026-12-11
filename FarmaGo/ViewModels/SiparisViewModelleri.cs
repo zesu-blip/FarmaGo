@@ -3,6 +3,26 @@ using FarmaGo.Models.Enums;
 
 namespace FarmaGo.ViewModels
 {
+    // Durum yazısı ve rengi tek yerden gelsin diye
+    public static class SiparisDurumMetni
+    {
+        public static string Yazi(SiparisDurumu durum) => durum switch
+        {
+            SiparisDurumu.Hazirlaniyor => "Hazırlanıyor",
+            SiparisDurumu.KuryeyeVerildi => "Kuryeye verildi",
+            SiparisDurumu.TeslimEdildi => "Teslim edildi",
+            _ => ""
+        };
+
+        public static string Renk(SiparisDurumu durum) => durum switch
+        {
+            SiparisDurumu.Hazirlaniyor => "bg-warning text-dark",
+            SiparisDurumu.KuryeyeVerildi => "bg-info text-dark",
+            SiparisDurumu.TeslimEdildi => "bg-success",
+            _ => "bg-secondary"
+        };
+    }
+
     // Sipariş onay sayfası: sepet özeti + adres seçimi
     public class SiparisOlusturViewModel
     {
@@ -37,13 +57,7 @@ namespace FarmaGo.ViewModels
 
         public List<SiparisKalemSatiri> Satirlar { get; set; } = new();
 
-        public string DurumYazisi => Durum switch
-        {
-            SiparisDurumu.Hazirlaniyor => "Hazırlanıyor",
-            SiparisDurumu.KuryeyeVerildi => "Kuryeye verildi",
-            SiparisDurumu.TeslimEdildi => "Teslim edildi",
-            _ => ""
-        };
+        public string DurumYazisi => SiparisDurumMetni.Yazi(Durum);
 
         // İlerleme çubuğu için yüzde
         public int Ilerleme => Durum switch
@@ -52,6 +66,43 @@ namespace FarmaGo.ViewModels
             SiparisDurumu.KuryeyeVerildi => 66,
             SiparisDurumu.TeslimEdildi => 100,
             _ => 0
+        };
+    }
+
+    // Müşterinin sipariş listesindeki satır
+    public class SiparisOzetSatiri
+    {
+        public int Id { get; set; }
+        public DateTime Tarih { get; set; }
+        public string EczaneAdi { get; set; } = string.Empty;
+        public decimal Toplam { get; set; }
+        public SiparisDurumu Durum { get; set; }
+
+        public string DurumYazisi => SiparisDurumMetni.Yazi(Durum);
+        public string DurumRenk => SiparisDurumMetni.Renk(Durum);
+    }
+
+    // Eczacının sipariş ekranındaki kart
+    public class EczaciSiparisSatiri
+    {
+        public int Id { get; set; }
+        public DateTime Tarih { get; set; }
+        public string MusteriAdSoyad { get; set; } = string.Empty;
+        public string AdresBasligi { get; set; } = string.Empty;
+        public string TeslimatAdresi { get; set; } = string.Empty;
+        public decimal Toplam { get; set; }
+        public SiparisDurumu Durum { get; set; }
+        public List<string> Urunler { get; set; } = new();
+
+        public string DurumYazisi => SiparisDurumMetni.Yazi(Durum);
+        public string DurumRenk => SiparisDurumMetni.Renk(Durum);
+
+        // Eczacının basacağı düğmenin yazısı. Sipariş teslim edildiyse null.
+        public string? SonrakiAdimYazisi => Durum switch
+        {
+            SiparisDurumu.Hazirlaniyor => "Kuryeye ver",
+            SiparisDurumu.KuryeyeVerildi => "Teslim edildi olarak işaretle",
+            _ => null
         };
     }
 }

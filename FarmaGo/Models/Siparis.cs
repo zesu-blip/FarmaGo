@@ -23,5 +23,22 @@ namespace FarmaGo.Models
         public DateTime TahminiTeslimat { get; set; }
 
         public List<SiparisDetayi> Detaylar { get; set; } = new();
+
+        // Durumu bir sonraki aşamaya geçirir. Geri gidilemez, aşama atlanamaz.
+        // Geçiş yapıldıysa true, sipariş zaten teslim edilmişse false döner.
+        public bool SonrakiAsamayaGec()
+        {
+            switch (Durum)
+            {
+                case SiparisDurumu.Hazirlaniyor:
+                    Durum = SiparisDurumu.KuryeyeVerildi;
+                    return true;
+                case SiparisDurumu.KuryeyeVerildi:
+                    Durum = SiparisDurumu.TeslimEdildi;
+                    return true;
+                default:
+                    return false;
+            }
+        }
     }
 }

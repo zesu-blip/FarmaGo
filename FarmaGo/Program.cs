@@ -47,6 +47,7 @@ builder.Services.AddScoped<IStokServisi, StokServisi>();
 builder.Services.AddScoped<IAdresServisi, AdresServisi>();
 builder.Services.AddScoped<ISepetServisi, SepetServisi>();
 builder.Services.AddScoped<ISiparisServisi, SiparisServisi>();
+builder.Services.AddScoped<ISiparisYonetimServisi, SiparisYonetimServisi>();
 
 var app = builder.Build();
 
