@@ -1,0 +1,83 @@
+﻿@model FarmaGo.ViewModels.SiparisOlusturViewModel
+@{
+    ViewData["Title"] = "Siparişi Tamamla";
+}
+
+<h2 class="mb-3">Siparişi Tamamla</h2>
+
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">
+        @hata
+        <a asp-controller="Sepet" asp-action="Index" class="alert-link ms-1">Sepete git</a>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Sipariş özeti</h5>
+                <p class="text-muted small mb-3">Eczane: <strong>@Model.Sepet.EczaneAdi</strong></p>
+
+                <table class="table table-sm align-middle mb-0">
+                    <tbody>
+                        @foreach (var s in Model.Sepet.Satirlar)
+                        {
+                            <tr>
+                                <td>@s.IlacAdi</td>
+                                <td class="text-muted">@s.Adet x @s.BirimFiyat.ToString("N2") ₺</td>
+                                <td class="text-end">@s.AraToplam.ToString("N2") ₺</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="2" class="text-end">Toplam</th>
+                            <th class="text-end">@Model.Sepet.Toplam.ToString("N2") ₺</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+        <a asp-controller="Sepet" asp-action="Index" class="btn btn-link ps-0 mt-2">← Sepeti düzenle</a>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Teslimat adresi</h5>
+
+                @if (!Model.Adresler.Any())
+                {
+                    <div class="alert alert-warning">
+                        Kayıtlı adresin yok. Sipariş verebilmek için önce bir adres eklemelisin.
+                    </div>
+                    <a asp-controller="Adresler" asp-action="Index" class="btn btn-success">Adres ekle</a>
+                }
+                else
+                {
+                    <form asp-action="Olustur" method="post">
+                        @{
+                            int sira = 0;
+                        }
+                        @foreach (var adres in Model.Adresler)
+                        {
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="adresId"
+                                       id="adres@(adres.Id)" value="@adres.Id" checked="@(sira == 0)" />
+                                <label class="form-check-label" for="adres@(adres.Id)">
+                                    <strong>@adres.Baslik</strong><br />
+                                    <span class="small text-muted">@adres.AcikAdres</span>
+                                </label>
+                            </div>
+                            sira++;
+                        }
+
+                        <button type="submit" class="btn btn-success w-100 mt-3">Siparişi onayla</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
