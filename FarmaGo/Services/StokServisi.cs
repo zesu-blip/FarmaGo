@@ -1,5 +1,7 @@
 ﻿using FarmaGo.Data;
+using FarmaGo.Models;
 using FarmaGo.ViewModels;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace FarmaGo.Services
@@ -8,6 +10,8 @@ namespace FarmaGo.Services
     {
         EczaciStokViewModel Listele(string eczaciId);
         bool StokGuncelle(string eczaciId, int stokId, int yeniMiktar);
+        IlacEkleViewModel EkleFormuHazirla();
+        (bool Basarili, string Mesaj) IlacEkle(string eczaciId, IlacEkleViewModel model, decimal fiyat);
     }
 
     public class StokServisi : IStokServisi
@@ -60,6 +64,66 @@ namespace FarmaGo.Services
             stok.MiktarAyarla(yeniMiktar);
             _db.SaveChanges();
             return true;
+        }
+
+        // Formdaki kategori listesini doldurur
+        public IlacEkleViewModel EkleFormuHazirla()
+        {
+            return new IlacEkleViewModel
+            {
+                Kategoriler = _db.IlacKategorileri
+                    .OrderBy(k => k.Ad)
+                    .Select(k => new SelectListItem { Value = k.Id.ToString(), Text = k.Ad })
+                    .ToList()
+            };
+        }
+
+        public (bool Basarili, string Mesaj) IlacEkle(string eczaciId, IlacEkleViewModel model, decimal fiyat)
+        {
+            var eczane = _db.Eczaneler.FirstOrDefault(e => e.EczaciId == eczaciId);
+            if (eczane == null)
+                return (false, "Hesabına bağlı bir eczane yok.");
+
+            if (!_db.IlacKategorileri.Any(k => k.Id == model.KategoriId))
+                return (false, "Seçilen kategori bulunamadı.");
+
+            var ad = model.Ad.Trim();
+
+            // Aynı adlı ilaç kataloğda var mı? (büyük/küçük harf farkı önemsenmez)
+            var ilac = _db.Ilaclar.FirstOrDefault(i => i.Ad == ad);
+            bool yeniIlac = ilac == null;
+
+            if (ilac == null)
+            {
+                ilac = new Ilac
+                {
+                    Ad = ad,
+                    Aciklama = string.IsNullOrWhiteSpace(model.Aciklama) ? null : model.Aciklama.Trim(),
+                    Fiyat = fiyat,
+                    ReceteGerekliMi = model.ReceteGerekliMi,
+                    KategoriId = model.KategoriId
+                };
+                _db.Ilaclar.Add(ilac);
+            }
+            else if (_db.Stoklar.Any(s => s.EczaneId == eczane.Id && s.IlacId == ilac.Id))
+            {
+                return (false, "Bu ilaç zaten stoğunda var. Miktarı ana sayfadan güncelleyebilirsin.");
+            }
+
+            var stok = new Stok
+            {
+                Eczane = eczane,
+                Ilac = ilac,
+                KritikSeviye = model.KritikSeviye
+            };
+            stok.MiktarAyarla(model.BaslangicStok);
+            _db.Stoklar.Add(stok);
+
+            _db.SaveChanges();
+
+            return yeniIlac
+                ? (true, "Yeni ilaç eklendi ve stoğuna kaydedildi.")
+                : (true, "Bu ilaç kataloğda zaten vardı, eczanenin stoğuna eklendi.");
         }
     }
 }

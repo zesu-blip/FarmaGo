@@ -9,8 +9,13 @@
     return;
 }
 
-<h2 class="mb-0">Stok Yönetimi</h2>
-<p class="text-muted">@Model.EczaneAdi</p>
+<div class="d-flex justify-content-between align-items-start mb-2">
+    <div>
+        <h2 class="mb-0">Stok Yönetimi</h2>
+        <p class="text-muted">@Model.EczaneAdi</p>
+    </div>
+    <a asp-action="IlacEkle" class="btn btn-success">+ Yeni ilaç ekle</a>
+</div>
 
 @if (TempData["Mesaj"] is string mesaj)
 {

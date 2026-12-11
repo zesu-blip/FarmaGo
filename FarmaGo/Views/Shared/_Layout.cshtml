@@ -29,6 +29,12 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="Eczaneler" asp-action="Index">Eczaneler</a>
                         </li>
+                        @if (User.IsInRole("Eczaci"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="EczaciPaneli" asp-action="Index">Eczacı Paneli</a>
+                            </li>
+                        }
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>

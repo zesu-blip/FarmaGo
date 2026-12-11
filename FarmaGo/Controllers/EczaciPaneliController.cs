@@ -1,5 +1,7 @@
-﻿using System.Security.Claims;
+﻿using System.Globalization;
+using System.Security.Claims;
 using FarmaGo.Services;
+using FarmaGo.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -34,6 +36,52 @@ namespace FarmaGo.Controllers
                 TempData["Hata"] = "Stok güncellenemedi. Miktarın 0 veya daha büyük olduğundan emin ol.";
 
             return RedirectToAction("Index");
+        }
+
+        // ---------- İLAÇ EKLEME ----------
+        [HttpGet]
+        public IActionResult IlacEkle()
+        {
+            return View(_stokServisi.EkleFormuHazirla());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult IlacEkle(IlacEkleViewModel model)
+        {
+            // Fiyatı hem 45,90 hem 45.90 şeklinde kabul et
+            if (!FiyatCoz(model.FiyatMetni, out decimal fiyat))
+                ModelState.AddModelError(nameof(model.FiyatMetni), "Geçerli bir fiyat girin (örn. 45,90).");
+
+            if (!ModelState.IsValid)
+            {
+                // Hata varsa kategori listesini yeniden doldurup formu geri göster
+                model.Kategoriler = _stokServisi.EkleFormuHazirla().Kategoriler;
+                return View(model);
+            }
+
+            var (basarili, mesaj) = _stokServisi.IlacEkle(KullaniciId, model, fiyat);
+
+            if (!basarili)
+            {
+                ModelState.AddModelError(string.Empty, mesaj);
+                model.Kategoriler = _stokServisi.EkleFormuHazirla().Kategoriler;
+                return View(model);
+            }
+
+            TempData["Mesaj"] = mesaj;
+            return RedirectToAction("Index");
+        }
+
+        // "45,90" ya da "45.90" yazısını sayıya çevirir
+        private static bool FiyatCoz(string? metin, out decimal fiyat)
+        {
+            fiyat = 0;
+            if (string.IsNullOrWhiteSpace(metin)) return false;
+
+            var duz = metin.Trim().Replace(',', '.');
+            return decimal.TryParse(duz, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out fiyat)
+                   && fiyat > 0;
         }
     }
 }
