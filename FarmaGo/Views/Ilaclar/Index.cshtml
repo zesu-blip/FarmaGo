@@ -48,6 +48,10 @@
                         <p class="small text-muted mt-2 mb-0">@ilac.EczaneSayisi eczanede mevcut</p>
                     }
                     <a asp-action="Detay" asp-route-id="@ilac.Id" class="btn btn-outline-success btn-sm mt-3">Detay</a>
+                    @if (User.IsInRole("Eczaci"))
+                    {
+                        <a asp-controller="EczaciPaneli" asp-action="Index" class="btn btn-outline-secondary btn-sm mt-3">Stoğu yönet</a>
+                    }
                 </div>
             </div>
         </div>
