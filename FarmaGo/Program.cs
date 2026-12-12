@@ -49,6 +49,9 @@ builder.Services.AddScoped<ISepetServisi, SepetServisi>();
 builder.Services.AddScoped<ISiparisServisi, SiparisServisi>();
 builder.Services.AddScoped<ISiparisYonetimServisi, SiparisYonetimServisi>();
 builder.Services.AddScoped<IReceteServisi, ReceteServisi>();
+builder.Services.AddSingleton<IReceteDogrulayici, DemoReceteDogrulayici>();
+builder.Services.AddSingleton<IQrOkuyucu, QrOkuyucu>();
+builder.Services.AddScoped<IEczaciReceteServisi, EczaciReceteServisi>();
 
 var app = builder.Build();
 

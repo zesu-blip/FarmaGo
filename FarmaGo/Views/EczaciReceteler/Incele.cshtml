@@ -1,0 +1,117 @@
+﻿@model FarmaGo.ViewModels.EczaciReceteInceleViewModel
+@{
+    ViewData["Title"] = "Reçete #" + Model.Id;
+}
+
+<a asp-action="Index" class="btn btn-link ps-0">← Reçetelere dön</a>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h2 class="mb-1">Reçete #@Model.Id</h2>
+                <p class="mb-1">Müşteri: <strong>@Model.MusteriAdSoyad</strong></p>
+                <p class="text-muted mb-2">@Model.Tarih.ToString("dd.MM.yyyy HH:mm")</p>
+                @if (Model.DosyaVar)
+                {
+                    <a asp-controller="Receteler" asp-action="Dosya" asp-route-id="@Model.Id"
+                       target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">
+                        Reçete dosyasını aç (@Model.OrijinalDosyaAdi)
+                    </a>
+                }
+            </div>
+            <span class="badge @Model.DurumRenk fs-6">@Model.DurumYazisi</span>
+        </div>
+        @if (!string.IsNullOrEmpty(Model.EczaciNotu))
+        {
+            <p class="mt-3 mb-0 small"><strong>Not:</strong> @Model.EczaciNotu</p>
+        }
+    </div>
+</div>
+
+@if (!Model.KararBekliyor)
+{
+    if (Model.OnayliIlaclar.Any())
+    {
+        <h5>Onaylanan ilaçlar</h5>
+        <ul class="list-group mb-3">
+            @foreach (var ilac in Model.OnayliIlaclar)
+            {
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>@ilac.IlacAdi</span>
+                    <span class="text-muted">@ilac.Adet adet</span>
+                </li>
+            }
+        </ul>
+    }
+    <div class="alert alert-secondary">Bu reçete için karar verildi, değiştirilemez.</div>
+    return;
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Reçeteyi onayla</h5>
+                <p class="small text-muted">Dosyaya bakıp reçetede yazan ilaçları işaretle ve adetlerini gir.</p>
+
+                <form asp-action="Onayla" asp-route-id="@Model.Id" method="post">
+                    <div class="table-responsive mb-3">
+                        <table class="table table-sm align-middle">
+                            <thead>
+                                <tr><th style="width: 60px;">Seç</th><th>İlaç</th><th style="width: 110px;">Adet</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var ilac in Model.Ilaclar)
+                                {
+                                    <tr>
+                                        <td>
+                                            <input type="checkbox" class="form-check-input" id="ilac@(ilac.Id)"
+                                                   name="secilenIlaclar" value="@ilac.Id" />
+                                        </td>
+                                        <td><label for="ilac@(ilac.Id)">@ilac.Ad</label></td>
+                                        <td>
+                                            <input type="number" name="adetler[@ilac.Id]" value="1" min="1" max="99"
+                                                   class="form-control form-control-sm" />
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="notu" class="form-label">Not (isteğe bağlı)</label>
+                        <textarea id="notu" name="notu" class="form-control" rows="2" maxlength="300"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Onayla</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Reçeteyi reddet</h5>
+                <form asp-action="Reddet" asp-route-id="@Model.Id" method="post">
+                    <div class="mb-3">
+                        <label for="neden" class="form-label">Red nedeni</label>
+                        <textarea id="neden" name="neden" class="form-control" rows="3" maxlength="300" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-outline-danger">Reddet</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

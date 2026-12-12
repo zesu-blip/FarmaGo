@@ -26,6 +26,7 @@ namespace FarmaGo.Controllers
             return View(_receteServisi.Listele(KullaniciId));
         }
 
+        // ---------- DOSYA YÜKLEME ----------
         [Authorize(Roles = "Musteri")]
         [HttpGet]
         public IActionResult Yukle()
@@ -57,6 +58,76 @@ namespace FarmaGo.Controllers
             return RedirectToAction("Index");
         }
 
+        // ---------- KOD / QR İLE EKLEME ----------
+        [Authorize(Roles = "Musteri")]
+        [HttpGet]
+        public IActionResult KodGir()
+        {
+            return View();
+        }
+
+        [Authorize(Roles = "Musteri")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult KodGir(string? kod)
+        {
+            var (basarili, mesaj, receteId) = _receteServisi.KodlaOlustur(KullaniciId, kod);
+
+            if (!basarili)
+            {
+                TempData["Hata"] = mesaj;
+                return RedirectToAction("KodGir");
+            }
+
+            TempData["Mesaj"] = mesaj;
+            return RedirectToAction("Detay", new { id = receteId });
+        }
+
+        [Authorize(Roles = "Musteri")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult QrOku(IFormFile? qrDosya)
+        {
+            var (basarili, mesaj, receteId) = _receteServisi.QrIleOlustur(KullaniciId, qrDosya);
+
+            if (!basarili)
+            {
+                TempData["Hata"] = mesaj;
+                return RedirectToAction("KodGir");
+            }
+
+            TempData["Mesaj"] = mesaj;
+            return RedirectToAction("Detay", new { id = receteId });
+        }
+
+        // ---------- DETAY ve SEPETE AKTARMA ----------
+        // Adres: /Receteler/Detay/3  veya  /Receteler/Detay/3?enlem=40.2&boylam=29.0
+        [Authorize(Roles = "Musteri")]
+        public IActionResult Detay(int id, double? enlem, double? boylam)
+        {
+            var model = _receteServisi.Detay(KullaniciId, id, enlem, boylam);
+            if (model == null) return NotFound();   // yok ya da başkasına ait
+            return View(model);
+        }
+
+        [Authorize(Roles = "Musteri")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult SepeteAktar(int id, int eczaneId)
+        {
+            var (basarili, mesaj) = _receteServisi.SepeteAktar(KullaniciId, id, eczaneId);
+
+            if (!basarili)
+            {
+                TempData["Hata"] = mesaj;
+                return RedirectToAction("Detay", new { id });
+            }
+
+            TempData["Mesaj"] = mesaj;
+            return RedirectToAction("Index", "Sepet");
+        }
+
+        // ---------- DOSYA GÖRÜNTÜLEME ----------
         // Adres: /Receteler/Dosya/5 (yetkisi olmayan "bulunamadı" görür)
         public IActionResult Dosya(int id)
         {

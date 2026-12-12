@@ -1,0 +1,54 @@
+﻿@model List<FarmaGo.ViewModels.EczaciReceteSatiri>
+@{
+    ViewData["Title"] = "Gelen Reçeteler";
+}
+
+<h2 class="mb-3">Gelen Reçeteler</h2>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Eczanene gönderilmiş bir reçete yok.</div>
+    return;
+}
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Tarih</th>
+                <th>Müşteri</th>
+                <th>Dosya</th>
+                <th>Durum</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>@r.Id</td>
+                    <td>@r.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@r.MusteriAdSoyad</td>
+                    <td>@r.OrijinalDosyaAdi</td>
+                    <td><span class="badge @r.DurumRenk">@r.DurumYazisi</span></td>
+                    <td>
+                        <a asp-action="Incele" asp-route-id="@r.Id"
+                           class="btn btn-sm @(r.KararBekliyor ? "btn-success" : "btn-outline-secondary")">
+                            @(r.KararBekliyor ? "İncele" : "Görüntüle")
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,50 @@
+﻿@{
+    ViewData["Title"] = "Kod / QR ile Reçete Ekle";
+}
+
+<a asp-action="Index" class="btn btn-link ps-0">← Reçetelerime dön</a>
+
+<h2 class="mb-3">Kod / QR ile Reçete Ekle</h2>
+
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body p-4">
+                <h5 class="card-title">Reçete kodu ile</h5>
+                <form asp-action="KodGir" method="post">
+                    <div class="mb-3">
+                        <label for="kod" class="form-label">Reçete kodu</label>
+                        <input type="text" id="kod" name="kod" class="form-control" maxlength="50" placeholder="Örn. RX-100001" />
+                    </div>
+                    <button type="submit" class="btn btn-success">Doğrula</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body p-4">
+                <h5 class="card-title">QR kod ile</h5>
+                <form asp-action="QrOku" method="post" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="qrDosya" class="form-label">Reçetedeki QR kodun görüntüsü (JPG veya PNG)</label>
+                        <input type="file" id="qrDosya" name="qrDosya" class="form-control" accept=".jpg,.jpeg,.png" />
+                    </div>
+                    <button type="submit" class="btn btn-success">QR'ı oku</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="alert alert-secondary mt-4 mb-0">
+    <strong>Demo:</strong> Gerçek e-Reçete servisi yerine örnek kodlar kullanılıyor:
+    <code>RX-100001</code>, <code>RX-100002</code>, <code>RX-100003</code>.
+    Her kod bir kez kullanılabilir.
+</div>

@@ -27,5 +27,30 @@ namespace FarmaGo.Models
 
         // Reçetedeki ilaçlar
         public List<ReceteDetayi> Detaylar { get; set; } = new();
+
+        // Eczacı reçeteyi açınca Beklemede -> İnceleniyor olur
+        public bool IncelemeyeAl()
+        {
+            if (Durum != ReceteDurumu.Beklemede) return false;
+            Durum = ReceteDurumu.Inceleniyor;
+            return true;
+        }
+
+        // Karar verilmiş reçetenin durumu bir daha değişmez
+        public bool Onayla(string? not)
+        {
+            if (Durum is ReceteDurumu.Onaylandi or ReceteDurumu.Reddedildi) return false;
+            Durum = ReceteDurumu.Onaylandi;
+            EczaciNotu = not;
+            return true;
+        }
+
+        public bool Reddet(string neden)
+        {
+            if (Durum is ReceteDurumu.Onaylandi or ReceteDurumu.Reddedildi) return false;
+            Durum = ReceteDurumu.Reddedildi;
+            EczaciNotu = neden;
+            return true;
+        }
     }
 }

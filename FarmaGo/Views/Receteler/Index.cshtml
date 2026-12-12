@@ -5,7 +5,10 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="mb-0">Reçetelerim</h2>
-    <a asp-action="Yukle" class="btn btn-success">+ Yeni reçete yükle</a>
+    <div class="d-flex gap-2">
+        <a asp-action="KodGir" class="btn btn-outline-success">Kod / QR ile ekle</a>
+        <a asp-action="Yukle" class="btn btn-success">+ Dosya yükle</a>
+    </div>
 </div>
 
 @if (TempData["Mesaj"] is string mesaj)
@@ -15,7 +18,7 @@
 
 @if (!Model.Any())
 {
-    <div class="alert alert-info">Henüz yüklediğin bir reçete yok.</div>
+    <div class="alert alert-info">Henüz bir reçeten yok.</div>
     return;
 }
 
@@ -25,9 +28,10 @@
             <tr>
                 <th>Tarih</th>
                 <th>Eczane</th>
-                <th>Dosya</th>
+                <th>Reçete</th>
                 <th>Durum</th>
-                <th>Eczacı notu</th>
+                <th>Not</th>
+                <th></th>
             </tr>
         </thead>
         <tbody>
@@ -35,7 +39,7 @@
             {
                 <tr>
                     <td>@r.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
-                    <td>@r.EczaneAdi</td>
+                    <td>@(string.IsNullOrEmpty(r.EczaneAdi) ? "-" : r.EczaneAdi)</td>
                     <td>
                         @if (r.DosyaVar)
                         {
@@ -48,6 +52,9 @@
                     </td>
                     <td><span class="badge @r.DurumRenk">@r.DurumYazisi</span></td>
                     <td class="small">@r.EczaciNotu</td>
+                    <td>
+                        <a asp-action="Detay" asp-route-id="@r.Id" class="btn btn-sm btn-outline-success">Detay</a>
+                    </td>
                 </tr>
             }
         </tbody>

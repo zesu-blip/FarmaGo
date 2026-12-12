@@ -48,8 +48,52 @@ namespace FarmaGo.ViewModels
         public string? OrijinalDosyaAdi { get; set; }
         public string? ReceteKodu { get; set; }
         public bool DosyaVar { get; set; }
+        public bool IlacListesiVar { get; set; }
         public string? EczaciNotu { get; set; }
         public ReceteDurumu Durum { get; set; }
+
+        public string DurumYazisi => ReceteDurumMetni.Yazi(Durum);
+        public string DurumRenk => ReceteDurumMetni.Renk(Durum);
+    }
+
+    // Reçetedeki ilaç satırı
+    public class ReceteIlacSatiri
+    {
+        public string IlacAdi { get; set; } = string.Empty;
+        public int Adet { get; set; }
+    }
+
+    // Reçetedeki ilaçların hepsinin (ya da bir kısmının) bulunduğu eczane
+    public class UygunEczaneSatiri
+    {
+        public int EczaneId { get; set; }
+        public string Ad { get; set; } = string.Empty;
+        public string AcikAdres { get; set; } = string.Empty;
+        public string Telefon { get; set; } = string.Empty;
+        public double UzaklikKm { get; set; }
+
+        // true ise reçetedeki tüm ilaçlar yeterli sayıda var
+        public bool TumuMevcut { get; set; }
+        public List<string> Eksikler { get; set; } = new();
+    }
+
+    public class ReceteDetayViewModel
+    {
+        public int Id { get; set; }
+        public DateTime Tarih { get; set; }
+        public ReceteDurumu Durum { get; set; }
+        public string? ReceteKodu { get; set; }
+        public string? OrijinalDosyaAdi { get; set; }
+        public bool DosyaVar { get; set; }
+        public string? EczaciNotu { get; set; }
+
+        public List<ReceteIlacSatiri> Ilaclar { get; set; } = new();
+        public List<UygunEczaneSatiri> Eczaneler { get; set; } = new();
+
+        // Uzaklığın hesaplandığı konum
+        public double Enlem { get; set; }
+        public double Boylam { get; set; }
+        public bool DemoKonum { get; set; }
 
         public string DurumYazisi => ReceteDurumMetni.Yazi(Durum);
         public string DurumRenk => ReceteDurumMetni.Renk(Durum);

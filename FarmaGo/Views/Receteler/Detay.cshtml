@@ -1,0 +1,136 @@
+﻿@model FarmaGo.ViewModels.ReceteDetayViewModel
+@{
+    ViewData["Title"] = "Reçete #" + Model.Id;
+}
+
+<a asp-action="Index" class="btn btn-link ps-0">← Reçetelerime dön</a>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h2 class="mb-1">Reçete #@Model.Id</h2>
+                <p class="text-muted mb-1">@Model.Tarih.ToString("dd.MM.yyyy HH:mm")</p>
+                @if (!string.IsNullOrEmpty(Model.ReceteKodu))
+                {
+                    <p class="mb-0 small">Kod: <code>@Model.ReceteKodu</code></p>
+                }
+                @if (Model.DosyaVar)
+                {
+                    <p class="mb-0 small">
+                        Dosya: <a asp-action="Dosya" asp-route-id="@Model.Id" target="_blank" rel="noopener">@Model.OrijinalDosyaAdi</a>
+                    </p>
+                }
+            </div>
+            <span class="badge @Model.DurumRenk fs-6">@Model.DurumYazisi</span>
+        </div>
+        @if (!string.IsNullOrEmpty(Model.EczaciNotu))
+        {
+            <p class="mt-3 mb-0 small"><strong>Not:</strong> @Model.EczaciNotu</p>
+        }
+    </div>
+</div>
+
+@if (Model.Durum != FarmaGo.Models.Enums.ReceteDurumu.Onaylandi || !Model.Ilaclar.Any())
+{
+    <div class="alert alert-info">
+        Reçetendeki ilaçlar ve uygun eczaneler, reçeten eczacı tarafından onaylandıktan sonra burada görünecek.
+    </div>
+    return;
+}
+
+<h4 class="mb-3">Reçetedeki ilaçlar</h4>
+<div class="card shadow-sm mb-4">
+    <ul class="list-group list-group-flush">
+        @foreach (var ilac in Model.Ilaclar)
+        {
+            <li class="list-group-item d-flex justify-content-between">
+                <span>@ilac.IlacAdi</span>
+                <span class="text-muted">@ilac.Adet adet</span>
+            </li>
+        }
+    </ul>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Uygun eczaneler</h4>
+    <button type="button" class="btn btn-sm btn-outline-success" onclick="konumumuKullan()">Konumumu kullan</button>
+</div>
+
+@if (Model.DemoKonum)
+{
+    <p class="small text-muted">Uzaklıklar demo bir konuma göre hesaplandı. Gerçek konumunu kullanmak için "Konumumu kullan" düğmesine bas.</p>
+}
+
+<div id="konumHata" class="alert alert-warning d-none"></div>
+
+<div class="row row-cols-1 row-cols-md-2 g-3 mb-4">
+    @foreach (var e in Model.Eczaneler)
+    {
+        <div class="col">
+            <div class="card h-100 shadow-sm @(e.TumuMevcut ? "" : "bg-light")">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h5 class="card-title">@e.Ad</h5>
+                        <span class="badge bg-success">@e.UzaklikKm.ToString("N1") km</span>
+                    </div>
+                    <p class="mb-1 small">@e.AcikAdres</p>
+                    <p class="mb-2 small text-muted">@e.Telefon</p>
+
+                    @if (e.TumuMevcut)
+                    {
+                        <span class="badge bg-success mb-2">Tüm ilaçlar mevcut</span>
+                        <form asp-action="SepeteAktar" method="post">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <input type="hidden" name="eczaneId" value="@e.EczaneId" />
+                            <button type="submit" class="btn btn-sm btn-success">Sepete ekle</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary mb-2">Eksik ilaç var</span>
+                        <p class="small text-muted mb-0">Bulunmayanlar: @string.Join(", ", e.Eksikler)</p>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<p class="small text-muted">"Sepete ekle" dediğinde sepetin bu reçetedeki ilaçlarla yeniden oluşturulur.</p>
+
+@section Scripts {
+    <script>
+        function konumumuKullan() {
+            var hata = document.getElementById("konumHata");
+            hata.classList.add("d-none");
+
+            if (!navigator.geolocation) {
+                hata.textContent = "Tarayıcın konum özelliğini desteklemiyor.";
+                hata.classList.remove("d-none");
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                function(konum) {
+                    var enlem = konum.coords.latitude.toFixed(6);
+                    var boylam = konum.coords.longitude.toFixed(6);
+                    window.location.href = "/Receteler/Detay/@Model.Id?enlem=" + enlem + "&boylam=" + boylam;
+                },
+                function() {
+                    hata.textContent = "Konum alınamadı. Tarayıcıda konum iznini kontrol et.";
+                    hata.classList.remove("d-none");
+                }
+            );
+        }
+    </script>
+}
