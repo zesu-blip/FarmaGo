@@ -5,6 +5,7 @@
         Beklemede,
         Inceleniyor,
         Onaylandi,
-        Reddedildi
+        Reddedildi,
+        Kullanildi
     }
 }

@@ -38,7 +38,34 @@ namespace FarmaGo.Services
             if (eczane == null)
                 return (false, "Eczane bulunamadı. Lütfen sepetini yenile.", 0);
 
-            // TODO (reçete bölümünde): reçeteli ilaçlar için onaylı reçete kontrolü buraya eklenecek.
+            // Reçeteli ilaçlar için onaylı bir reçete gerekir
+            var kullanilacakReceteler = new List<Recete>();
+            var receteliSatirlar = sepet.Satirlar.Where(s => s.ReceteGerekliMi).ToList();
+
+            if (receteliSatirlar.Any())
+            {
+                // Müşterinin onaylı ve henüz kullanılmamış reçeteleri (eskiden yeniye)
+                var onayliReceteler = _db.Receteler
+                    .Include(r => r.Detaylar)
+                    .Where(r => r.MusteriId == musteriId && r.Durum == ReceteDurumu.Onaylandi)
+                    .OrderBy(r => r.OlusturmaTarihi)
+                    .ToList();
+
+                foreach (var satir in receteliSatirlar)
+                {
+                    // Bu ilacı yeterli adette içeren bir reçete var mı?
+                    var uygun = onayliReceteler.FirstOrDefault(r =>
+                        r.Detaylar.Any(d => d.IlacId == satir.IlacId && d.Adet >= satir.Adet));
+
+                    if (uygun == null)
+                        return (false,
+                            $"{satir.IlacAdi} reçeteli bir ilaç. Bu sipariş için onaylı ve kullanılmamış bir reçeten yok. Reçeteni \"Reçetelerim\" sayfasından ekleyebilirsin.",
+                            0);
+
+                    if (!kullanilacakReceteler.Contains(uygun))
+                        kullanilacakReceteler.Add(uygun);
+                }
+            }
 
             var ilacIdleri = sepet.Satirlar.Select(s => s.IlacId).ToList();
             var stoklar = _db.Stoklar
@@ -79,7 +106,11 @@ namespace FarmaGo.Services
                 });
             }
 
-            // Sipariş ve stok düşümleri tek SaveChanges ile birlikte kaydedilir
+            // Kullanılan reçeteler bir daha kullanılamaz
+            foreach (var recete in kullanilacakReceteler)
+                recete.Kullan();
+
+            // Sipariş, stok düşümleri ve reçete durumu tek SaveChanges ile birlikte kaydedilir
             _db.Siparisler.Add(siparis);
             _db.SaveChanges();
 

@@ -13,6 +13,7 @@ namespace FarmaGo.ViewModels
             ReceteDurumu.Inceleniyor => "İnceleniyor",
             ReceteDurumu.Onaylandi => "Onaylandı",
             ReceteDurumu.Reddedildi => "Reddedildi",
+            ReceteDurumu.Kullanildi => "Kullanıldı",
             _ => ""
         };
 
@@ -22,6 +23,7 @@ namespace FarmaGo.ViewModels
             ReceteDurumu.Inceleniyor => "bg-info text-dark",
             ReceteDurumu.Onaylandi => "bg-success",
             ReceteDurumu.Reddedildi => "bg-danger",
+            ReceteDurumu.Kullanildi => "bg-dark",
             _ => "bg-secondary"
         };
     }

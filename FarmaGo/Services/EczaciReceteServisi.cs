@@ -51,7 +51,7 @@ namespace FarmaGo.Services
 
             // Karar bekleyenler üstte, kendi içinde en yeni önce
             return receteler
-                .OrderBy(r => r.Durum is ReceteDurumu.Onaylandi or ReceteDurumu.Reddedildi ? 1 : 0)
+                .OrderBy(r => r.Durum is ReceteDurumu.Beklemede or ReceteDurumu.Inceleniyor ? 0 : 1)
                 .ThenByDescending(r => r.OlusturmaTarihi)
                 .Select(r => new EczaciReceteSatiri
                 {

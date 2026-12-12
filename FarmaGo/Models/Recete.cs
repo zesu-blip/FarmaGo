@@ -36,10 +36,10 @@ namespace FarmaGo.Models
             return true;
         }
 
-        // Karar verilmiş reçetenin durumu bir daha değişmez
+        // Sadece karar bekleyen reçeteye karar verilebilir
         public bool Onayla(string? not)
         {
-            if (Durum is ReceteDurumu.Onaylandi or ReceteDurumu.Reddedildi) return false;
+            if (Durum != ReceteDurumu.Beklemede && Durum != ReceteDurumu.Inceleniyor) return false;
             Durum = ReceteDurumu.Onaylandi;
             EczaciNotu = not;
             return true;
@@ -47,9 +47,17 @@ namespace FarmaGo.Models
 
         public bool Reddet(string neden)
         {
-            if (Durum is ReceteDurumu.Onaylandi or ReceteDurumu.Reddedildi) return false;
+            if (Durum != ReceteDurumu.Beklemede && Durum != ReceteDurumu.Inceleniyor) return false;
             Durum = ReceteDurumu.Reddedildi;
             EczaciNotu = neden;
+            return true;
+        }
+
+        // Sipariş verilince onaylı reçete kullanılmış olur, bir daha kullanılamaz
+        public bool Kullan()
+        {
+            if (Durum != ReceteDurumu.Onaylandi) return false;
+            Durum = ReceteDurumu.Kullanildi;
             return true;
         }
     }

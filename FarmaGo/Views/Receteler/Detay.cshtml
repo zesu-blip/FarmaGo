@@ -39,7 +39,13 @@
         }
     </div>
 </div>
-
+@if (Model.Durum == FarmaGo.Models.Enums.ReceteDurumu.Kullanildi)
+{
+    <div class="alert alert-secondary">
+        Bu reçete bir siparişte kullanıldı. Yeni bir sipariş için yeni bir reçete gerekir.
+    </div>
+    return;
+}
 @if (Model.Durum != FarmaGo.Models.Enums.ReceteDurumu.Onaylandi || !Model.Ilaclar.Any())
 {
     <div class="alert alert-info">
