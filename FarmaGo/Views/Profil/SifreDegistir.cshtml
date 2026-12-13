@@ -1,0 +1,45 @@
+﻿@model FarmaGo.ViewModels.SifreDegistirViewModel
+@{
+    ViewData["Title"] = "Şifre Değiştir";
+}
+
+<a asp-action="Index" class="btn btn-link ps-0">← Hesabıma dön</a>
+
+<div class="row">
+    <div class="col-md-8 col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="mb-3">Şifre Değiştir</h3>
+
+                <form asp-action="SifreDegistir" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="MevcutSifre" class="form-label"></label>
+                        <input asp-for="MevcutSifre" class="form-control" autocomplete="current-password" />
+                        <span asp-validation-for="MevcutSifre" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="YeniSifre" class="form-label"></label>
+                        <input asp-for="YeniSifre" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="YeniSifre" class="text-danger"></span>
+                        <div class="form-text">En az 6 karakter, en az bir rakam ve bir küçük harf içermeli.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="YeniSifreTekrar" class="form-label"></label>
+                        <input asp-for="YeniSifreTekrar" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="YeniSifreTekrar" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Şifreyi değiştir</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

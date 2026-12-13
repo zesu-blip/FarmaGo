@@ -1,0 +1,152 @@
+﻿@model FarmaGo.ViewModels.ProfilPanelViewModel
+@{
+    ViewData["Title"] = "Hesabım";
+}
+
+<h2 class="mb-3">Hesabım</h2>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h5 class="mb-3">Profil bilgilerim</h5>
+
+                <dl class="row small mb-3">
+                    <dt class="col-sm-3">E-posta</dt>
+                    <dd class="col-sm-9">@Model.Eposta</dd>
+                    <dt class="col-sm-3">Rol</dt>
+                    <dd class="col-sm-9">@Model.Rol</dd>
+                </dl>
+
+                <form asp-action="Guncelle" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Form.Ad" class="form-label"></label>
+                            <input asp-for="Form.Ad" class="form-control" />
+                            <span asp-validation-for="Form.Ad" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Form.Soyad" class="form-label"></label>
+                            <input asp-for="Form.Soyad" class="form-control" />
+                            <span asp-validation-for="Form.Soyad" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Form.Telefon" class="form-label"></label>
+                        <input asp-for="Form.Telefon" class="form-control" inputmode="tel" />
+                        <span asp-validation-for="Form.Telefon" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Kaydet</button>
+                    <a asp-action="SifreDegistir" class="btn btn-outline-success ms-2">Şifremi değiştir</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        @if (Model.MusteriMi)
+        {
+            <div class="row row-cols-3 g-3 mb-3">
+                <div class="col">
+                    <a asp-controller="Siparisler" asp-action="Index" class="text-decoration-none">
+                        <div class="card shadow-sm text-center h-100">
+                            <div class="card-body">
+                                <div class="fs-2 fw-bold text-success">@Model.SiparisSayisi</div>
+                                <div class="small text-muted">Sipariş</div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col">
+                    <a asp-controller="Receteler" asp-action="Index" class="text-decoration-none">
+                        <div class="card shadow-sm text-center h-100">
+                            <div class="card-body">
+                                <div class="fs-2 fw-bold text-success">@Model.ReceteSayisi</div>
+                                <div class="small text-muted">Reçete</div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col">
+                    <a asp-controller="Adresler" asp-action="Index" class="text-decoration-none">
+                        <div class="card shadow-sm text-center h-100">
+                            <div class="card-body">
+                                <div class="fs-2 fw-bold text-success">@Model.AdresSayisi</div>
+                                <div class="small text-muted">Adres</div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Son siparişlerim</h5>
+
+                    @if (!Model.SonSiparisler.Any())
+                    {
+                        <p class="text-muted mb-0">Henüz siparişin yok.</p>
+                    }
+
+                    @foreach (var s in Model.SonSiparisler)
+                    {
+                        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                            <div>
+                                <a asp-controller="Siparisler" asp-action="Detay" asp-route-id="@s.Id">Sipariş #@s.Id</a>
+                                <div class="small text-muted">@s.EczaneAdi &middot; @s.Tarih.ToString("dd.MM.yyyy")</div>
+                            </div>
+                            <div class="text-end">
+                                <div class="small fw-bold">@s.Toplam.ToString("N2") ₺</div>
+                                <span class="badge @s.DurumRenk">@s.DurumYazisi</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        else if (Model.EczaciMi)
+        {
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-2">Eczanem</h5>
+                    @if (Model.EczaneAdi != null)
+                    {
+                        <p class="mb-3"><strong>@Model.EczaneAdi</strong></p>
+                        <a asp-controller="EczaciPaneli" asp-action="Index" class="btn btn-success btn-sm">Eczacı paneline git</a>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Hesabına henüz bir eczane atanmadı.</p>
+                    }
+                </div>
+            </div>
+        }
+        else if (Model.AdminMi)
+        {
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-2">Yönetici hesabı</h5>
+                    <p class="text-muted">Eczaneleri, kullanıcıları, ilaçları ve siparişleri yönetim panelinden yönetebilirsin.</p>
+                    <a asp-controller="Admin" asp-action="Index" class="btn btn-success btn-sm">Yönetim paneline git</a>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
