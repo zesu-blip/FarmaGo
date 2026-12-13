@@ -12,8 +12,9 @@
             <div class="card-body p-4">
                 <h3 class="mb-3">@ViewData["Title"]</h3>
 
-                <form asp-action="@(yeni ? "Ekle" : "Duzenle")" method="post">
+                <form asp-action="@(yeni ? "Ekle" : "Duzenle")" method="post" enctype="multipart/form-data">
                     <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="MevcutGorsel" />
                     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
                     <div class="mb-3">
@@ -46,6 +47,25 @@
                     <div class="form-check mb-3">
                         <input asp-for="ReceteGerekliMi" class="form-check-input" />
                         <label asp-for="ReceteGerekliMi" class="form-check-label"></label>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Gorsel" class="form-label"></label>
+
+                        @if (!string.IsNullOrEmpty(Model.MevcutGorsel))
+                        {
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                @await Html.PartialAsync("_IlacGorsel", new FarmaGo.ViewModels.IlacGorselModel(Model.MevcutGorsel, Model.Ad, "ilac-kucuk"))
+                                <div class="form-check mb-0">
+                                    <input asp-for="GorseliKaldir" class="form-check-input" />
+                                    <label asp-for="GorseliKaldir" class="form-check-label"></label>
+                                </div>
+                            </div>
+                        }
+
+                        <input asp-for="Gorsel" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+                        <div class="form-text">JPG, PNG veya WEBP, en fazla 2 MB. Yeni bir dosya seçersen eskisi değiştirilir.</div>
+                        <span asp-validation-for="Gorsel" class="text-danger"></span>
                     </div>
 
                     <button type="submit" class="btn btn-success">Kaydet</button>

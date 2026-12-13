@@ -17,6 +17,7 @@ namespace FarmaGo.ViewModels
         public string KategoriAdi { get; set; } = string.Empty;
         public decimal Fiyat { get; set; }
         public bool ReceteGerekliMi { get; set; }
+        public string? GorselYolu { get; set; }
 
         // Kaç eczanede kayıtlı
         public int EczaneSayisi { get; set; }
@@ -46,6 +47,16 @@ namespace FarmaGo.ViewModels
 
         [Display(Name = "Reçete gerekli")]
         public bool ReceteGerekliMi { get; set; }
+
+        // Yeni yüklenecek fotoğraf (isteğe bağlı)
+        [Display(Name = "İlaç fotoğrafı (isteğe bağlı)")]
+        public IFormFile? Gorsel { get; set; }
+
+        // Şu an kayıtlı fotoğraf (sadece ekranda göstermek için)
+        public string? MevcutGorsel { get; set; }
+
+        [Display(Name = "Mevcut fotoğrafı kaldır")]
+        public bool GorseliKaldir { get; set; }
 
         public List<SelectListItem> Kategoriler { get; set; } = new();
     }

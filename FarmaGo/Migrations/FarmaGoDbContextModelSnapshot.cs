@@ -117,6 +117,9 @@ namespace FarmaGo.Migrations
                     b.Property<decimal>("Fiyat")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("GorselYolu")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("KategoriId")
                         .HasColumnType("int");
 

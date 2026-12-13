@@ -23,6 +23,7 @@
         public decimal Fiyat { get; set; }
         public bool ReceteGerekliMi { get; set; }
         public string KategoriAdi { get; set; } = string.Empty;
+        public string? GorselYolu { get; set; }
 
         public List<EczaneStokSatiri> Eczaneler { get; set; } = new();
     }

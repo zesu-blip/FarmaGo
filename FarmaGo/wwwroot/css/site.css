@@ -134,3 +134,42 @@ a {
     justify-content: center;
     font-weight: 700;
 }
+/* İlaç fotoğrafları */
+.ilac-gorsel {
+    width: 100%;
+    height: 170px;
+    object-fit: contain;
+    background: #fff;
+    padding: 0.5rem;
+    border-radius: 0.75rem 0.75rem 0 0;
+}
+
+.ilac-gorsel-buyuk {
+    width: 100%;
+    height: 260px;
+    object-fit: contain;
+    background: #fff;
+    padding: 0.5rem;
+    border-radius: 0.75rem;
+}
+
+.ilac-kucuk {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    background: #fff;
+    border-radius: 0.5rem;
+}
+
+.ilac-gorsel-yok {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--fg-primary-light);
+    color: var(--fg-primary);
+}
+
+.ilac-kucuk.ilac-gorsel-yok svg {
+    width: 70%;
+    height: 70%;
+}

@@ -33,6 +33,7 @@
     {
         <div class="col">
             <div class="card h-100 shadow-sm">
+                @await Html.PartialAsync("_IlacGorsel", new FarmaGo.ViewModels.IlacGorselModel(ilac.GorselYolu, ilac.Ad, "ilac-gorsel"))
                 <div class="card-body">
                     <span class="badge bg-light text-success border mb-2">@ilac.KategoriAdi</span>
                     <h5 class="card-title">@ilac.Ad</h5>

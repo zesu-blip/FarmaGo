@@ -12,6 +12,9 @@ namespace FarmaGo.Models
 
         public bool ReceteGerekliMi { get; set; }
 
+        // Diskte saklanan fotoğraf dosyasının adı (yoksa null)
+        public string? GorselYolu { get; set; }
+
         // Hangi kategoriye ait olduğu (yabancı anahtar + bağlantı)
         public int KategoriId { get; set; }
         public IlacKategorisi? Kategori { get; set; }

@@ -36,6 +36,7 @@
     <table class="table align-middle">
         <thead>
             <tr>
+                <th style="width: 64px;"></th>
                 <th>İlaç</th>
                 <th>Kategori</th>
                 <th>Fiyat</th>
@@ -48,6 +49,7 @@
             @foreach (var i in Model)
             {
                 <tr>
+                    <td>@await Html.PartialAsync("_IlacGorsel", new FarmaGo.ViewModels.IlacGorselModel(i.GorselYolu, i.Ad, "ilac-kucuk"))</td>
                     <td><strong>@i.Ad</strong></td>
                     <td>@i.KategoriAdi</td>
                     <td>@i.Fiyat.ToString("N2") ₺</td>

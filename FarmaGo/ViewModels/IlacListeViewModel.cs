@@ -11,6 +11,7 @@ namespace FarmaGo.ViewModels
         public decimal Fiyat { get; set; }
         public bool ReceteGerekliMi { get; set; }
         public string KategoriAdi { get; set; } = string.Empty;
+        public string? GorselYolu { get; set; }
 
         // Stoğu olan eczane sayısı
         public int EczaneSayisi { get; set; }

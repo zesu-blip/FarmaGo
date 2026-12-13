@@ -47,6 +47,7 @@ namespace FarmaGo.Services
                     Fiyat = i.Fiyat,
                     ReceteGerekliMi = i.ReceteGerekliMi,
                     KategoriAdi = i.Kategori?.Ad ?? "",
+                    GorselYolu = i.GorselYolu,
                     EczaneSayisi = stoklu.Count,
                     StoktaVar = stoklu.Count > 0,
                     // Stoğu olan tüm eczanelerde kritik seviyedeyse "az kaldı"
@@ -82,6 +83,7 @@ namespace FarmaGo.Services
                 Fiyat = ilac.Fiyat,
                 ReceteGerekliMi = ilac.ReceteGerekliMi,
                 KategoriAdi = ilac.Kategori?.Ad ?? "",
+                GorselYolu = ilac.GorselYolu,
                 // Stoğu olan eczaneler üstte görünsün
                 Eczaneler = ilac.Stoklar
                     .OrderByDescending(s => s.StoktaVarMi)

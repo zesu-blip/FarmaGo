@@ -1,0 +1,15 @@
+﻿@model FarmaGo.ViewModels.IlacGorselModel
+
+@if (!string.IsNullOrEmpty(Model.Yol))
+{
+    <img src="~/uploads/ilaclar/@Model.Yol" class="@Model.Sinif" alt="@Model.Ad" loading="lazy" />
+}
+else
+{
+    <div class="@Model.Sinif ilac-gorsel-yok" role="img" aria-label="Fotoğraf yok">
+        <svg width="56" height="56" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="14" fill="currentColor" fill-opacity="0.15" />
+            <path d="M13 8h6v5h5v6h-5v5h-6v-5H8v-6h5z" fill="currentColor" />
+        </svg>
+    </div>
+}

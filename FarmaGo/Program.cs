@@ -66,6 +66,7 @@ builder.Services.AddScoped<IAdminRaporServisi, AdminRaporServisi>();
 builder.Services.AddScoped<IAdminSiparisServisi, AdminSiparisServisi>();
 builder.Services.AddScoped<IAnaSayfaServisi, AnaSayfaServisi>();
 builder.Services.AddScoped<IProfilServisi, ProfilServisi>();
+builder.Services.AddSingleton<IGorselDepolama, GorselDepolama>();
 
 var app = builder.Build();
 
@@ -84,6 +85,8 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+// Çalışırken yüklenen dosyaları (ilaç fotoğrafları) sunmak için
+app.UseStaticFiles();
 app.UseRouting();
 
 app.UseSession();

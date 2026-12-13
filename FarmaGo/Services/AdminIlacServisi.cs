@@ -20,10 +20,12 @@ namespace FarmaGo.Services
     public class AdminIlacServisi : IAdminIlacServisi
     {
         private readonly FarmaGoDbContext _db;
+        private readonly IGorselDepolama _gorselDepolama;
 
-        public AdminIlacServisi(FarmaGoDbContext db)
+        public AdminIlacServisi(FarmaGoDbContext db, IGorselDepolama gorselDepolama)
         {
             _db = db;
+            _gorselDepolama = gorselDepolama;
         }
 
         public List<AdminIlacSatiri> Listele(string? arama)
@@ -46,6 +48,7 @@ namespace FarmaGo.Services
                     KategoriAdi = i.Kategori?.Ad ?? "",
                     Fiyat = i.Fiyat,
                     ReceteGerekliMi = i.ReceteGerekliMi,
+                    GorselYolu = i.GorselYolu,
                     EczaneSayisi = i.Stoklar.Count
                 })
                 .ToList();
@@ -70,6 +73,7 @@ namespace FarmaGo.Services
                 FiyatMetni = ilac.Fiyat.ToString("0.00", CultureInfo.GetCultureInfo("tr-TR")),
                 KategoriId = ilac.KategoriId,
                 ReceteGerekliMi = ilac.ReceteGerekliMi,
+                MevcutGorsel = ilac.GorselYolu,
                 Kategoriler = KategoriListesi()
             };
         }
@@ -104,13 +108,39 @@ namespace FarmaGo.Services
                 ilac = mevcut;
             }
 
+            // Önce diğer kontroller geçti, şimdi yeni fotoğraf varsa kaydet
+            string? yeniDosya = null;
+            if (model.Gorsel != null && model.Gorsel.Length > 0)
+            {
+                var gorselSonuc = _gorselDepolama.IlacGorseliKaydet(model.Gorsel);
+                if (!gorselSonuc.Basarili)
+                {
+                    // Henüz kaydedilmemiş yeni ilaç takip edilmesin
+                    if (model.Id == 0) _db.Ilaclar.Remove(ilac);
+                    return (false, gorselSonuc.Mesaj);
+                }
+                yeniDosya = gorselSonuc.DosyaAdi;
+            }
+
+            string? eskiDosya = ilac.GorselYolu;
+
             ilac.Ad = ad;
             ilac.Aciklama = string.IsNullOrWhiteSpace(model.Aciklama) ? null : model.Aciklama.Trim();
             ilac.Fiyat = fiyat;
             ilac.KategoriId = model.KategoriId;
             ilac.ReceteGerekliMi = model.ReceteGerekliMi;
 
+            if (yeniDosya != null)
+                ilac.GorselYolu = yeniDosya;
+            else if (model.GorseliKaldir)
+                ilac.GorselYolu = null;
+
             _db.SaveChanges();
+
+            // Kayıt başarılı oldu, değişen ya da kaldırılan eski dosyayı sil
+            if (eskiDosya != null && ilac.GorselYolu != eskiDosya)
+                _gorselDepolama.IlacGorseliSil(eskiDosya);
+
             return (true, model.Id == 0 ? "İlaç eklendi." : "İlaç güncellendi.");
         }
 
@@ -124,9 +154,15 @@ namespace FarmaGo.Services
             if (_db.SiparisDetaylari.Any(d => d.IlacId == id) || _db.ReceteDetaylari.Any(d => d.IlacId == id))
                 return (false, "Siparişte ya da reçetede kullanılmış bir ilaç silinemez.");
 
+            var gorsel = ilac.GorselYolu;
+
             // Eczanelerdeki stok satırları da birlikte silinir
             _db.Ilaclar.Remove(ilac);
             _db.SaveChanges();
+
+            // İlaçla birlikte fotoğrafı da silinir
+            _gorselDepolama.IlacGorseliSil(gorsel);
+
             return (true, "İlaç silindi.");
         }
 
