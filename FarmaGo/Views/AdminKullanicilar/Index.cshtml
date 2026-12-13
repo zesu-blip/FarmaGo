@@ -1,0 +1,64 @@
+﻿@model List<FarmaGo.ViewModels.AdminKullaniciSatiri>
+@{
+    ViewData["Title"] = "Kullanıcılar (Yönetim)";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Kullanıcılar</h2>
+    <a asp-action="EczaciEkle" class="btn btn-success">+ Eczacı hesabı ekle</a>
+</div>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Ad Soyad</th>
+                <th>E-posta</th>
+                <th>Rol</th>
+                <th>Eczane</th>
+                <th>Durum</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var k in Model)
+            {
+                <tr class="@(k.Aktif ? "" : "table-secondary")">
+                    <td>@k.AdSoyad</td>
+                    <td class="small">@k.Eposta</td>
+                    <td><span class="badge @k.RolRenk">@k.Rol</span></td>
+                    <td>@(k.EczaneAdi ?? "-")</td>
+                    <td>
+                        @if (k.Aktif)
+                        {
+                            <span class="badge bg-success">Aktif</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Devre dışı</span>
+                        }
+                    </td>
+                    <td>
+                        @if (!k.KendisiMi)
+                        {
+                            <form asp-action="DurumDegistir" asp-route-id="@k.Id" method="post">
+                                <button type="submit" class="btn btn-sm @(k.Aktif ? "btn-outline-danger" : "btn-outline-success")">
+                                    @(k.Aktif ? "Devre dışı bırak" : "Etkinleştir")
+                                </button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

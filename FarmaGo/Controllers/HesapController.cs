@@ -80,6 +80,11 @@ namespace FarmaGo.Controllers
 
                 return RedirectToAction("Index", "Home");
             }
+            if (sonuc.IsLockedOut)
+            {
+                ModelState.AddModelError(string.Empty, "Hesabın devre dışı bırakılmış. Lütfen yönetici ile iletişime geç.");
+                return View(model);
+            }
 
             ModelState.AddModelError(string.Empty, "E-posta veya şifre hatalı.");
             return View(model);

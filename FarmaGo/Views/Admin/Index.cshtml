@@ -14,4 +14,31 @@
             </div>
         </div>
     </div>
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Kullanıcılar</h5>
+                <p class="card-text small text-muted">Eczacı hesabı aç, hesapları devre dışı bırak ya da etkinleştir.</p>
+                <a asp-controller="AdminKullanicilar" asp-action="Index" class="btn btn-success btn-sm">Yönet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">İlaçlar</h5>
+                <p class="card-text small text-muted">İlaç kataloğunu yönet: ekle, düzenle, sil.</p>
+                <a asp-controller="AdminIlaclar" asp-action="Index" class="btn btn-success btn-sm">Yönet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Kategoriler</h5>
+                <p class="card-text small text-muted">İlaç kategorilerini ekle, yeniden adlandır, sil.</p>
+                <a asp-controller="AdminKategoriler" asp-action="Index" class="btn btn-success btn-sm">Yönet</a>
+            </div>
+        </div>
+    </div>
 </div>

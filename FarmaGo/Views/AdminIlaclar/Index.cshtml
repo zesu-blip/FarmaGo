@@ -1,0 +1,74 @@
+﻿@model List<FarmaGo.ViewModels.AdminIlacSatiri>
+@{
+    ViewData["Title"] = "İlaçlar (Yönetim)";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">İlaçlar</h2>
+    <a asp-action="Ekle" class="btn btn-success">+ Yeni ilaç</a>
+</div>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-8">
+        <input type="text" name="arama" value="@ViewData["Arama"]" class="form-control" placeholder="İlaç adı ara..." />
+    </div>
+    <div class="col-md-4">
+        <button type="submit" class="btn btn-outline-success w-100">Ara</button>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">İlaç bulunamadı.</div>
+    return;
+}
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>İlaç</th>
+                <th>Kategori</th>
+                <th>Fiyat</th>
+                <th>Reçete</th>
+                <th>Eczane sayısı</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var i in Model)
+            {
+                <tr>
+                    <td><strong>@i.Ad</strong></td>
+                    <td>@i.KategoriAdi</td>
+                    <td>@i.Fiyat.ToString("N2") ₺</td>
+                    <td>
+                        @if (i.ReceteGerekliMi)
+                        {
+                            <span class="badge bg-secondary">Gerekli</span>
+                        }
+                    </td>
+                    <td>@i.EczaneSayisi</td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a asp-action="Duzenle" asp-route-id="@i.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                            <form asp-action="Sil" method="post" onsubmit="return confirm('Bu ilaç silinsin mi?');">
+                                <input type="hidden" name="id" value="@i.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

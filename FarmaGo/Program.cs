@@ -30,6 +30,12 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
 });
 
+// Devre dışı bırakılan kullanıcının açık oturumu bir sonraki istekte sona ersin
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+{
+    options.ValidationInterval = TimeSpan.Zero;
+});
+
 // Oturum (session): sepet burada tutulur
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
@@ -53,6 +59,9 @@ builder.Services.AddSingleton<IReceteDogrulayici, DemoReceteDogrulayici>();
 builder.Services.AddSingleton<IQrOkuyucu, QrOkuyucu>();
 builder.Services.AddScoped<IEczaciReceteServisi, EczaciReceteServisi>();
 builder.Services.AddScoped<IAdminEczaneServisi, AdminEczaneServisi>();
+builder.Services.AddScoped<IAdminKullaniciServisi, AdminKullaniciServisi>();
+builder.Services.AddScoped<IAdminKategoriServisi, AdminKategoriServisi>();
+builder.Services.AddScoped<IAdminIlacServisi, AdminIlacServisi>();
 
 var app = builder.Build();
 

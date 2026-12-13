@@ -1,0 +1,68 @@
+﻿@model List<FarmaGo.ViewModels.AdminKategoriSatiri>
+@{
+    ViewData["Title"] = "Kategoriler (Yönetim)";
+}
+
+<h2 class="mb-3">İlaç Kategorileri</h2>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form asp-action="Ekle" method="post" class="row g-2">
+            <div class="col-md-8">
+                <input type="text" name="ad" class="form-control" maxlength="100" placeholder="Yeni kategori adı" />
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-success w-100">+ Kategori ekle</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Kategori adı</th>
+                <th>İlaç sayısı</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var k in Model)
+            {
+                <tr>
+                    <td style="max-width: 420px;">
+                        <form asp-action="AdDegistir" method="post" class="d-flex gap-2">
+                            <input type="hidden" name="id" value="@k.Id" />
+                            <input type="text" name="ad" value="@k.Ad" maxlength="100" class="form-control form-control-sm" />
+                            <button type="submit" class="btn btn-sm btn-outline-success">Kaydet</button>
+                        </form>
+                    </td>
+                    <td>@k.IlacSayisi</td>
+                    <td>
+                        @if (k.IlacSayisi == 0)
+                        {
+                            <form asp-action="Sil" method="post" onsubmit="return confirm('Bu kategori silinsin mi?');">
+                                <input type="hidden" name="id" value="@k.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="small text-muted">İçinde ilaç var, silinemez</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
