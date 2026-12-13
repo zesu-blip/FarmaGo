@@ -1,8 +1,84 @@
-﻿@{
+﻿@model FarmaGo.ViewModels.AdminOzetViewModel
+@{
     ViewData["Title"] = "Yönetim Paneli";
 }
 
 <h2 class="mb-3">Yönetim Paneli</h2>
+
+<div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
+    <div class="col">
+        <div class="card shadow-sm text-center h-100">
+            <div class="card-body">
+                <div class="fs-2 fw-bold text-success">@Model.EczaneSayisi</div>
+                <div class="small text-muted">Eczane</div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card shadow-sm text-center h-100">
+            <div class="card-body">
+                <div class="fs-2 fw-bold text-success">@Model.IlacSayisi</div>
+                <div class="small text-muted">İlaç çeşidi</div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card shadow-sm text-center h-100">
+            <div class="card-body">
+                <div class="fs-2 fw-bold text-success">@Model.MusteriSayisi</div>
+                <div class="small text-muted">Müşteri</div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card shadow-sm text-center h-100">
+            <div class="card-body">
+                <div class="fs-2 fw-bold text-success">@Model.EczaciSayisi</div>
+                <div class="small text-muted">Eczacı</div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card shadow-sm text-center h-100">
+            <div class="card-body">
+                <div class="fs-2 fw-bold text-success">@Model.SiparisSayisi</div>
+                <div class="small text-muted">Toplam sipariş</div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card shadow-sm text-center h-100">
+            <div class="card-body">
+                <div class="fs-2 fw-bold text-success">@Model.ToplamCiro.ToString("N2") ₺</div>
+                <div class="small text-muted">Toplam ciro</div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card shadow-sm text-center h-100 @(Model.AktifSiparisSayisi > 0 ? "border-warning" : "")">
+            <div class="card-body">
+                <div class="fs-2 fw-bold">@Model.AktifSiparisSayisi</div>
+                <div class="small text-muted">Teslim edilmemiş sipariş</div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card shadow-sm text-center h-100 @(Model.BekleyenReceteSayisi > 0 ? "border-warning" : "")">
+            <div class="card-body">
+                <div class="fs-2 fw-bold">@Model.BekleyenReceteSayisi</div>
+                <div class="small text-muted">Karar bekleyen reçete</div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card shadow-sm text-center h-100 @(Model.KritikStokSayisi > 0 ? "border-danger" : "")">
+            <div class="card-body">
+                <div class="fs-2 fw-bold">@Model.KritikStokSayisi</div>
+                <div class="small text-muted">Kritik ya da biten stok</div>
+            </div>
+        </div>
+    </div>
+</div>
 
 <div class="row row-cols-1 row-cols-md-3 g-3">
     <div class="col">
@@ -38,6 +114,24 @@
                 <h5 class="card-title">Kategoriler</h5>
                 <p class="card-text small text-muted">İlaç kategorilerini ekle, yeniden adlandır, sil.</p>
                 <a asp-controller="AdminKategoriler" asp-action="Index" class="btn btn-success btn-sm">Yönet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Siparişler</h5>
+                <p class="card-text small text-muted">Sistemdeki tüm siparişleri görüntüle.</p>
+                <a asp-controller="AdminSiparisler" asp-action="Index" class="btn btn-success btn-sm">Görüntüle</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Raporlar</h5>
+                <p class="card-text small text-muted">En çok satan ilaçlar, eczane cirosu, son 7 gün.</p>
+                <a asp-controller="AdminRaporlar" asp-action="Index" class="btn btn-success btn-sm">Görüntüle</a>
             </div>
         </div>
     </div>

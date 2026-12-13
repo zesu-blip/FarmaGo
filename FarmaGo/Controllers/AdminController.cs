@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using FarmaGo.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FarmaGo.Controllers
@@ -7,9 +8,16 @@ namespace FarmaGo.Controllers
     [Authorize(Roles = "Admin")]
     public class AdminController : Controller
     {
+        private readonly IAdminRaporServisi _raporServisi;
+
+        public AdminController(IAdminRaporServisi raporServisi)
+        {
+            _raporServisi = raporServisi;
+        }
+
         public IActionResult Index()
         {
-            return View();
+            return View(_raporServisi.Ozet());
         }
     }
 }

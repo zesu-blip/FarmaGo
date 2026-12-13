@@ -1,0 +1,61 @@
+﻿@model FarmaGo.ViewModels.AdminSiparisListeViewModel
+@using FarmaGo.Models.Enums
+@{
+    ViewData["Title"] = "Siparişler (Yönetim)";
+}
+
+<h2 class="mb-3">Tüm Siparişler</h2>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <select name="durum" class="form-select">
+            <option value="">Tüm durumlar</option>
+            <option value="Hazirlaniyor" selected="@(Model.SeciliDurum == SiparisDurumu.Hazirlaniyor)">Hazırlanıyor</option>
+            <option value="KuryeyeVerildi" selected="@(Model.SeciliDurum == SiparisDurumu.KuryeyeVerildi)">Kuryeye verildi</option>
+            <option value="TeslimEdildi" selected="@(Model.SeciliDurum == SiparisDurumu.TeslimEdildi)">Teslim edildi</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-outline-success w-100">Filtrele</button>
+    </div>
+</form>
+
+@if (!Model.Siparisler.Any())
+{
+    <div class="alert alert-info">Bu filtreye uyan sipariş yok.</div>
+    return;
+}
+
+<p class="text-muted">@Model.Siparisler.Count sipariş, toplam <strong>@Model.ToplamTutar.ToString("N2") ₺</strong></p>
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Tarih</th>
+                <th>Müşteri</th>
+                <th>Eczane</th>
+                <th>Tutar</th>
+                <th>Durum</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model.Siparisler)
+            {
+                <tr>
+                    <td>@s.Id</td>
+                    <td>@s.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@s.MusteriAdSoyad</td>
+                    <td>@s.EczaneAdi</td>
+                    <td>@s.Toplam.ToString("N2") ₺</td>
+                    <td><span class="badge @s.DurumRenk">@s.DurumYazisi</span></td>
+                    <td>
+                        <a asp-action="Detay" asp-route-id="@s.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

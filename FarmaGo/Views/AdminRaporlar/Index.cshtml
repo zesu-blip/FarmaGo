@@ -1,0 +1,81 @@
+﻿@model FarmaGo.ViewModels.AdminRaporViewModel
+@{
+    ViewData["Title"] = "Raporlar";
+}
+
+<h2 class="mb-4">Raporlar</h2>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title mb-3">En çok sipariş edilen ilaçlar</h5>
+
+                @if (!Model.EnCokSiparisEdilenIlaclar.Any())
+                {
+                    <p class="text-muted mb-0">Henüz sipariş yok.</p>
+                }
+
+                @foreach (var s in Model.EnCokSiparisEdilenIlaclar)
+                {
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small">
+                            <span>@s.Ad</span>
+                            <span class="text-muted">@s.DegerYazisi</span>
+                        </div>
+                        <div class="progress" style="height: 12px;">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: @(s.Oran)%"></div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Eczane bazlı ciro</h5>
+
+                @if (!Model.EczaneCirolari.Any())
+                {
+                    <p class="text-muted mb-0">Henüz sipariş yok.</p>
+                }
+
+                @foreach (var s in Model.EczaneCirolari)
+                {
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small">
+                            <span>@s.Ad</span>
+                            <span class="text-muted">@s.DegerYazisi</span>
+                        </div>
+                        <div class="progress" style="height: 12px;">
+                            <div class="progress-bar bg-info" role="progressbar" style="width: @(s.Oran)%"></div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Son 7 gün</h5>
+
+                @foreach (var g in Model.SonYediGun)
+                {
+                    <div class="row align-items-center mb-2">
+                        <div class="col-sm-3 small">@g.Gun.ToString("dd.MM.yyyy dddd")</div>
+                        <div class="col-sm-6">
+                            <div class="progress" style="height: 12px;">
+                                <div class="progress-bar bg-success" role="progressbar" style="width: @(g.Oran)%"></div>
+                            </div>
+                        </div>
+                        <div class="col-sm-3 small text-muted">@g.SiparisSayisi sipariş, @g.Tutar.ToString("N2") ₺</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
