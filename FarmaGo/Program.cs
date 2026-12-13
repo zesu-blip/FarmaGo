@@ -52,6 +52,7 @@ builder.Services.AddScoped<IReceteServisi, ReceteServisi>();
 builder.Services.AddSingleton<IReceteDogrulayici, DemoReceteDogrulayici>();
 builder.Services.AddSingleton<IQrOkuyucu, QrOkuyucu>();
 builder.Services.AddScoped<IEczaciReceteServisi, EczaciReceteServisi>();
+builder.Services.AddScoped<IAdminEczaneServisi, AdminEczaneServisi>();
 
 var app = builder.Build();
 

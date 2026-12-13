@@ -1,0 +1,71 @@
+﻿@model FarmaGo.ViewModels.EczaneFormViewModel
+@{
+    bool yeni = Model.Id == 0;
+    ViewData["Title"] = yeni ? "Yeni Eczane" : "Eczane Düzenle";
+}
+
+<a asp-action="Index" class="btn btn-link ps-0">← Eczanelere dön</a>
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="mb-3">@ViewData["Title"]</h3>
+
+                <form asp-action="@(yeni ? "Ekle" : "Duzenle")" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Ad" class="form-label"></label>
+                        <input asp-for="Ad" class="form-control" />
+                        <span asp-validation-for="Ad" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="AcikAdres" class="form-label"></label>
+                        <textarea asp-for="AcikAdres" class="form-control" rows="2"></textarea>
+                        <span asp-validation-for="AcikAdres" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Telefon" class="form-label"></label>
+                        <input asp-for="Telefon" class="form-control" />
+                        <span asp-validation-for="Telefon" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="EnlemMetni" class="form-label"></label>
+                            <input asp-for="EnlemMetni" class="form-control" inputmode="decimal" placeholder="Örn. 40.1885" />
+                            <span asp-validation-for="EnlemMetni" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="BoylamMetni" class="form-label"></label>
+                            <input asp-for="BoylamMetni" class="form-control" inputmode="decimal" placeholder="Örn. 29.0610" />
+                            <span asp-validation-for="BoylamMetni" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <p class="small text-muted">
+                        Koordinatları bulmak için Google Haritalar'da eczanenin yerine sağ tıkla, çıkan ilk satıra tıklayıp kopyala.
+                        İlk sayı enlem, ikinci sayı boylamdır.
+                    </p>
+
+                    <div class="mb-3">
+                        <label asp-for="EczaciId" class="form-label"></label>
+                        <select asp-for="EczaciId" asp-items="Model.Eczacilar" class="form-select">
+                            <option value="">Eczacı atanmadı</option>
+                        </select>
+                        <span asp-validation-for="EczaciId" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Kaydet</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

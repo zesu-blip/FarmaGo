@@ -1,0 +1,17 @@
+﻿@{
+    ViewData["Title"] = "Yönetim Paneli";
+}
+
+<h2 class="mb-3">Yönetim Paneli</h2>
+
+<div class="row row-cols-1 row-cols-md-3 g-3">
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Eczaneler</h5>
+                <p class="card-text small text-muted">Eczane ekle, düzenle ve eczacı ata.</p>
+                <a asp-controller="AdminEczaneler" asp-action="Index" class="btn btn-success btn-sm">Yönet</a>
+            </div>
+        </div>
+    </div>
+</div>
