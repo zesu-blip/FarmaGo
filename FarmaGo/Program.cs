@@ -64,6 +64,7 @@ builder.Services.AddScoped<IAdminKategoriServisi, AdminKategoriServisi>();
 builder.Services.AddScoped<IAdminIlacServisi, AdminIlacServisi>();
 builder.Services.AddScoped<IAdminRaporServisi, AdminRaporServisi>();
 builder.Services.AddScoped<IAdminSiparisServisi, AdminSiparisServisi>();
+builder.Services.AddScoped<IAnaSayfaServisi, AnaSayfaServisi>();
 
 var app = builder.Build();
 

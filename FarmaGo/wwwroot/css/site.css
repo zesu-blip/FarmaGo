@@ -1,31 +1,136 @@
+/* ===== FarmaGo mor tema ===== */
+:root {
+    --fg-primary: #6f42c1;
+    --fg-primary-hover: #5a32a3;
+    --fg-primary-dark: #4c2a85;
+    --fg-primary-light: #f3ecfb;
+    --fg-primary-rgb: 111, 66, 193;
+}
+
 html {
-  font-size: 14px;
+    font-size: 14px;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    html {
+        font-size: 16px;
+    }
 }
 
 body {
-  margin-bottom: 60px;
+    background-color: #faf8fd;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+a {
+    color: var(--fg-primary);
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+    a:hover {
+        color: var(--fg-primary-dark);
+    }
+
+/* Sayfalarda "success" sınıfı marka rengi olarak kullanıldığı için butonları mor yapıyoruz.
+   Durum etiketleri, uyarılar ve ilerleme çubukları anlamlarını korumak için yeşil kalır. */
+.btn-success {
+    --bs-btn-bg: var(--fg-primary);
+    --bs-btn-border-color: var(--fg-primary);
+    --bs-btn-hover-bg: var(--fg-primary-hover);
+    --bs-btn-hover-border-color: var(--fg-primary-hover);
+    --bs-btn-active-bg: var(--fg-primary-dark);
+    --bs-btn-active-border-color: var(--fg-primary-dark);
+    --bs-btn-disabled-bg: var(--fg-primary);
+    --bs-btn-disabled-border-color: var(--fg-primary);
+    --bs-btn-focus-shadow-rgb: var(--fg-primary-rgb);
+}
+
+.btn-outline-success {
+    --bs-btn-color: var(--fg-primary);
+    --bs-btn-border-color: var(--fg-primary);
+    --bs-btn-hover-bg: var(--fg-primary);
+    --bs-btn-hover-border-color: var(--fg-primary);
+    --bs-btn-active-bg: var(--fg-primary-hover);
+    --bs-btn-active-border-color: var(--fg-primary-hover);
+    --bs-btn-disabled-color: var(--fg-primary);
+    --bs-btn-disabled-border-color: var(--fg-primary);
+    --bs-btn-focus-shadow-rgb: var(--fg-primary-rgb);
+}
+
+.text-success {
+    color: var(--fg-primary) !important;
+}
+
+/* Menü */
+.navbar-farmago {
+    --bs-navbar-color: rgba(255, 255, 255, 0.85);
+    --bs-navbar-hover-color: #fff;
+    --bs-navbar-active-color: #fff;
+    background: linear-gradient(90deg, var(--fg-primary-dark), var(--fg-primary));
+}
+
+    .navbar-farmago .navbar-brand {
+        font-weight: 700;
+        letter-spacing: 0.3px;
+    }
+
+    .navbar-farmago .btn-link.nav-link {
+        text-decoration: none;
+    }
+
+/* Alt bilgi */
+.footer-farmago {
+    background: var(--fg-primary-dark);
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* Kartlar ve tablolar */
+.card {
+    border: 0;
+    border-radius: 0.75rem;
+}
+
+.table thead th {
+    background-color: var(--fg-primary-light);
+    color: var(--fg-primary-dark);
+    border-bottom: 0;
+}
+
+/* Form alanları */
+.form-control:focus,
+.form-select:focus {
+    border-color: #a98eda;
+    box-shadow: 0 0 0 0.25rem rgba(var(--fg-primary-rgb), 0.2);
+}
+
+.form-check-input:checked {
+    background-color: var(--fg-primary);
+    border-color: var(--fg-primary);
+}
+
+.form-check-input:focus {
+    border-color: #a98eda;
+    box-shadow: 0 0 0 0.25rem rgba(var(--fg-primary-rgb), 0.2);
+}
+
+/* Ana sayfa */
+.hero {
+    background: linear-gradient(135deg, #4c2a85 0%, #6f42c1 55%, #8e5fd6 100%);
+    color: #fff;
+    border-radius: 1rem;
+}
+
+.hero-btn {
+    color: var(--fg-primary);
+}
+
+.adim-no {
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--fg-primary-light);
+    color: var(--fg-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
 }

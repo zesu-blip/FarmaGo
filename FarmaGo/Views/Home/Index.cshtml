@@ -1,8 +1,117 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model FarmaGo.ViewModels.AnaSayfaViewModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="hero p-4 p-md-5 mb-5 shadow">
+    <div class="row align-items-center">
+        <div class="col-lg-7">
+            <h1 class="display-5 fw-bold">İlacın bir tık uzağında</h1>
+            <p class="lead mb-4">
+                İlacını ara, reçeteni ekle, sana uygun eczaneden siparişini ver ve teslimatı takip et.
+            </p>
+
+            <form asp-controller="Ilaclar" asp-action="Index" method="get" class="row g-2">
+                <div class="col-sm-9">
+                    <input type="text" name="arama" class="form-control form-control-lg" placeholder="İlaç adı ara..." />
+                </div>
+                <div class="col-sm-3 d-grid">
+                    <button type="submit" class="btn btn-light btn-lg fw-semibold hero-btn">Ara</button>
+                </div>
+            </form>
+
+            <p class="small mt-3 mb-0 opacity-75">@Model.IlacSayisi ilaç çeşidi &middot; @Model.EczaneSayisi eczane</p>
+        </div>
+
+        <div class="col-lg-5 d-none d-lg-block text-center">
+            <svg viewBox="0 0 240 200" width="100%" style="max-width: 320px;" aria-hidden="true">
+                <circle cx="120" cy="100" r="88" fill="#ffffff" fill-opacity="0.12" />
+                <rect x="95" y="28" width="50" height="28" rx="8" fill="#ffffff" fill-opacity="0.85" />
+                <rect x="70" y="48" width="100" height="112" rx="18" fill="#ffffff" />
+                <path d="M110 74h20v20h20v20h-20v20h-20v-20H90V94h20z" fill="#6f42c1" />
+            </svg>
+        </div>
+    </div>
+</section>
+
+<div class="row g-4 mb-5">
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-body p-4">
+                <h4 class="mb-2">Reçeten mi var?</h4>
+                <p class="text-muted">Dosya yükle, reçete kodunu yaz ya da QR kodunu okut.</p>
+
+                @if (User.IsInRole("Musteri"))
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-controller="Receteler" asp-action="Yukle" class="btn btn-success">Reçete yükle</a>
+                        <a asp-controller="Receteler" asp-action="KodGir" class="btn btn-outline-success">Kod / QR ile ekle</a>
+                    </div>
+                }
+                else if (User.Identity?.IsAuthenticated != true)
+                {
+                    <p class="small mb-2">Reçete eklemek için giriş yapmalısın.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-controller="Hesap" asp-action="Giris" class="btn btn-success">Giriş yap</a>
+                        <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-outline-success">Kayıt ol</a>
+                    </div>
+                }
+                else
+                {
+                    <p class="small text-muted mb-0">Reçete yükleme müşteri hesaplarına özeldir.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-body p-4">
+                <h4 class="mb-3">Nasıl çalışır?</h4>
+
+                <div class="d-flex gap-3 mb-3">
+                    <span class="adim-no">1</span>
+                    <div>
+                        <strong>Ara ya da reçeteni ekle</strong>
+                        <div class="small text-muted">İlacını ara, reçeteni dosya, kod ya da QR ile yükle.</div>
+                    </div>
+                </div>
+                <div class="d-flex gap-3 mb-3">
+                    <span class="adim-no">2</span>
+                    <div>
+                        <strong>Eczaneni seç</strong>
+                        <div class="small text-muted">İlaçların stokta olduğu yakın eczaneleri gör, sepetine ekle.</div>
+                    </div>
+                </div>
+                <div class="d-flex gap-3">
+                    <span class="adim-no">3</span>
+                    <div>
+                        <strong>Siparişini takip et</strong>
+                        <div class="small text-muted">Hazırlanıyor, kuryeye verildi, teslim edildi adımlarını izle.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Öne çıkan eczaneler</h3>
+    <a asp-controller="Eczaneler" asp-action="Index">Tüm eczaneleri gör</a>
+</div>
+
+<div class="row row-cols-1 row-cols-md-3 g-3 mb-4">
+    @foreach (var e in Model.OneCikanEczaneler)
+    {
+        <div class="col">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">@e.Ad</h5>
+                    <p class="mb-1 small">@e.AcikAdres</p>
+                    <p class="mb-2 small text-muted">@e.Telefon</p>
+                    <span class="badge bg-light text-success border">@e.IlacCesidi çeşit ilaç stokta</span>
+                </div>
+            </div>
+        </div>
+    }
 </div>

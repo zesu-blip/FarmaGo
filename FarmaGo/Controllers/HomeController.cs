@@ -1,14 +1,22 @@
-using FarmaGo.Models;
-using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
+using FarmaGo.Models;
+using FarmaGo.Services;
+using Microsoft.AspNetCore.Mvc;
 
 namespace FarmaGo.Controllers
 {
     public class HomeController : Controller
     {
+        private readonly IAnaSayfaServisi _anaSayfaServisi;
+
+        public HomeController(IAnaSayfaServisi anaSayfaServisi)
+        {
+            _anaSayfaServisi = anaSayfaServisi;
+        }
+
         public IActionResult Index()
         {
-            return View();
+            return View(_anaSayfaServisi.Getir());
         }
 
         public IActionResult Privacy()

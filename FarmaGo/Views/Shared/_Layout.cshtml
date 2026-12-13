@@ -1,108 +1,115 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - FarmaGo</title>
-    <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/FarmaGo.styles.css" asp-append-version="true" />
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">FarmaGo</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        <nav class="navbar navbar-expand-lg navbar-dark navbar-farmago mb-4">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index">
+                    <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+                        <rect x="2" y="2" width="28" height="28" rx="8" fill="#ffffff" />
+                        <path d="M13 8h6v5h5v6h-5v5h-6v-5H8v-6h5z" fill="#6f42c1" />
+                    </svg>
+                    <span>FarmaGo</span>
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu"
+                        aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+
+                <div class="collapse navbar-collapse" id="anaMenu">
+                    <ul class="navbar-nav me-auto">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link" asp-controller="Ilaclar" asp-action="Index">İlaçlar</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Ilaclar" asp-action="Index">İlaçlar</a>
+                            <a class="nav-link" asp-controller="Eczaneler" asp-action="Index">Eczaneler</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Eczaneler" asp-action="Index">Eczaneler</a>
-                        </li>
-                        @if (User.IsInRole("Eczaci"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="EczaciPaneli" asp-action="Index">Eczacı Paneli</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="EczaciSiparisleri" asp-action="Index">Siparişler</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="EczaciReceteler" asp-action="Index">Reçeteler</a>
-                            </li>
-                        }
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                        @if (User.IsInRole("Admin"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Admin" asp-action="Index">Yönetim</a>
-                            </li>
-                        }
+
                         @if (User.IsInRole("Musteri"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Adresler" asp-action="Index">Adreslerim</a>
+                                <a class="nav-link" asp-controller="Receteler" asp-action="Index">Reçetelerim</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Sepet" asp-action="Index">Sepetim</a>
+                                <a class="nav-link" asp-controller="Siparisler" asp-action="Index">Siparişlerim</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Siparisler" asp-action="Index">Siparişlerim</a>
+                                <a class="nav-link" asp-controller="Sepet" asp-action="Index">Sepetim</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Receteler" asp-action="Index">Reçetelerim</a>
+                                <a class="nav-link" asp-controller="Adresler" asp-action="Index">Adreslerim</a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("Eczaci"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="EczaciPaneli" asp-action="Index">Eczacı Paneli</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="EczaciSiparisleri" asp-action="Index">Siparişler</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="EczaciReceteler" asp-action="Index">Reçeteler</a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Admin" asp-action="Index">Yönetim</a>
                             </li>
                         }
                     </ul>
+
                     <ul class="navbar-nav">
-                    @if (User.Identity?.IsAuthenticated == true)
-                    {
-                        <li class="nav-item">
-                            <span class="nav-link text-dark">@User.Identity.Name</span>
-                        </li>
-                        <li class="nav-item">
-                            <form asp-controller="Hesap" asp-action="Cikis" method="post" class="d-inline">
-                                <button type="submit" class="nav-link btn btn-link text-dark">Çıkış</button>
-                            </form>
-                        </li>
-                    }
-                    else
-                    {
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Hesap" asp-action="Giris">Giriş</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Hesap" asp-action="Kayit">Kayıt Ol</a>
-                        </li>
-                    }
-                </ul>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <span class="nav-link">@User.Identity.Name</span>
+                            </li>
+                            <li class="nav-item">
+                                <form asp-controller="Hesap" asp-action="Cikis" method="post" class="d-inline">
+                                    <button type="submit" class="nav-link btn btn-link">Çıkış</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Hesap" asp-action="Giris">Giriş</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Hesap" asp-action="Kayit">Kayıt Ol</a>
+                            </li>
+                        }
+                    </ul>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+
+    <div class="container flex-grow-1">
+        <main role="main" class="pb-4">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - FarmaGo - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <footer class="footer-farmago py-3 mt-auto">
+        <div class="container small">
+            &copy; 2026 FarmaGo &ndash; Dijital Eczane ve İlaç Yönetim Sistemi
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
