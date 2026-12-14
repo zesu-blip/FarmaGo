@@ -69,6 +69,7 @@ namespace FarmaGo.Services
                 Id = ilac.Id,
                 Ad = ilac.Ad,
                 Aciklama = ilac.Aciklama,
+                EtkenMadde = ilac.EtkenMadde,
                 // Türkçe yazımla göster: 45,90
                 FiyatMetni = ilac.Fiyat.ToString("0.00", CultureInfo.GetCultureInfo("tr-TR")),
                 KategoriId = ilac.KategoriId,
@@ -126,6 +127,7 @@ namespace FarmaGo.Services
 
             ilac.Ad = ad;
             ilac.Aciklama = string.IsNullOrWhiteSpace(model.Aciklama) ? null : model.Aciklama.Trim();
+            ilac.EtkenMadde = string.IsNullOrWhiteSpace(model.EtkenMadde) ? null : model.EtkenMadde.Trim();
             ilac.Fiyat = fiyat;
             ilac.KategoriId = model.KategoriId;
             ilac.ReceteGerekliMi = model.ReceteGerekliMi;

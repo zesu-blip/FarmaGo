@@ -114,6 +114,9 @@ namespace FarmaGo.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("EtkenMadde")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<decimal>("Fiyat")
                         .HasColumnType("decimal(18,2)");
 

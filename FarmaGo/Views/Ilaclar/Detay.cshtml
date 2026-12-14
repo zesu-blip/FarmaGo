@@ -10,6 +10,17 @@
     <div class="alert alert-danger">@hata</div>
 }
 
+@if (Model.HicbirEczanedeYok)
+{
+    <div class="alert alert-warning">
+        Bu ilaç şu an hiçbir eczanede stokta yok.
+        @if (Model.Alternatifler.Any())
+        {
+            <a href="#alternatifler" class="alert-link">Alternatiflere göz at</a>
+        }
+    </div>
+}
+
 <div class="card shadow-sm mb-4">
     <div class="card-body">
         <div class="row align-items-center">
@@ -19,6 +30,10 @@
             <div class="col-md-8">
                 <span class="badge bg-light text-success border mb-2">@Model.KategoriAdi</span>
                 <h2>@Model.Ad</h2>
+                @if (!string.IsNullOrEmpty(Model.EtkenMadde))
+                {
+                    <p class="small mb-1"><strong>Etken madde:</strong> @Model.EtkenMadde</p>
+                }
                 <p class="text-muted">@Model.Aciklama</p>
                 <p class="fs-4 fw-bold mb-2">@Model.Fiyat.ToString("N2") ₺</p>
                 @if (Model.ReceteGerekliMi)
@@ -70,3 +85,49 @@
         </div>
     }
 </div>
+
+@if (Model.Alternatifler.Any())
+{
+    <h4 id="alternatifler" class="mt-5 mb-1">
+        @(Model.AlternatifEtkenMaddeli ? "Alternatif ilaçlar" : "Aynı kategorideki diğer ürünler")
+    </h4>
+
+    <p class="small text-muted">
+        @if (Model.AlternatifEtkenMaddeli)
+        {
+            <text>Aynı etken maddeyi (@Model.EtkenMadde) içeren ilaçlar.</text>
+        }
+        else if (!string.IsNullOrEmpty(Model.EtkenMadde))
+        {
+            <text>Aynı etken maddeli başka ilaç bulunamadı, aynı kategorideki ürünler gösteriliyor.</text>
+        }
+        else
+        {
+            <text>Bu ilacın etken madde bilgisi girilmemiş, aynı kategorideki ürünler gösteriliyor.</text>
+        }
+        İlacını değiştirmeden önce doktoruna ya da eczacına danış.
+    </p>
+
+    <div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+        @foreach (var a in Model.Alternatifler)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    @await Html.PartialAsync("_IlacGorsel", new FarmaGo.ViewModels.IlacGorselModel(a.GorselYolu, a.Ad, "ilac-gorsel"))
+                    <div class="card-body">
+                        <h6 class="card-title">@a.Ad</h6>
+                        <p class="fw-bold mb-2">@a.Fiyat.ToString("N2") ₺</p>
+                        <span class="badge @a.StokRenk">@a.StokYazisi</span>
+                        @if (a.ReceteGerekliMi)
+                        {
+                            <span class="badge bg-secondary">Reçete gerekli</span>
+                        }
+                        <div>
+                            <a asp-action="Detay" asp-route-id="@a.Id" class="btn btn-outline-success btn-sm mt-3">Detay</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

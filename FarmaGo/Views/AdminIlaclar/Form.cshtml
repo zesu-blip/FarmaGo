@@ -34,6 +34,13 @@
                             <label asp-for="FiyatMetni" class="form-label"></label>
                             <input asp-for="FiyatMetni" class="form-control" inputmode="decimal" placeholder="Örn. 45,90" />
                             <span asp-validation-for="FiyatMetni" class="text-danger"></span>
+                            <span asp-validation-for="Aciklama" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="EtkenMadde" class="form-label"></label>
+                            <input asp-for="EtkenMadde" class="form-control" placeholder="Örn. Parasetamol" />
+                            <span asp-validation-for="EtkenMadde" class="text-danger"></span>
+                            <div class="form-text">Aynı etken maddeli ilaçlar birbirinin alternatifi olarak gösterilir.</div>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label asp-for="KategoriId" class="form-label"></label>

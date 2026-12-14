@@ -36,6 +36,9 @@ namespace FarmaGo.ViewModels
         [StringLength(500, ErrorMessage = "Açıklama en fazla 500 karakter olabilir.")]
         [Display(Name = "Açıklama")]
         public string? Aciklama { get; set; }
+        [StringLength(100, ErrorMessage = "Etken madde en fazla 100 karakter olabilir.")]
+        [Display(Name = "Etken madde (isteğe bağlı)")]
+        public string? EtkenMadde { get; set; }
 
         [Required(ErrorMessage = "Fiyat zorunludur.")]
         [Display(Name = "Fiyat (₺)")]

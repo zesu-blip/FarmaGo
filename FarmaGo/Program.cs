@@ -75,6 +75,7 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<FarmaGoDbContext>();
     VeriYukleyici.Yukle(db);
+    EtkenMaddeYukleyici.Yukle(db);
     await RolYukleyici.YukleAsync(scope.ServiceProvider);
 }
 

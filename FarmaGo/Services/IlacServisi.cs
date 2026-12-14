@@ -1,4 +1,5 @@
 ﻿using FarmaGo.Data;
+using FarmaGo.Models;
 using FarmaGo.ViewModels;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,6 +13,8 @@ namespace FarmaGo.Services
 
     public class IlacServisi : IIlacServisi
     {
+        private const int EnFazlaAlternatif = 4;
+
         private readonly FarmaGoDbContext _db;
 
         public IlacServisi(FarmaGoDbContext db)
@@ -26,8 +29,10 @@ namespace FarmaGo.Services
                 .Include(i => i.Stoklar)
                 .AsQueryable();
 
+            // İlaç adına ya da etken maddeye göre ara
             if (!string.IsNullOrWhiteSpace(arama))
-                sorgu = sorgu.Where(i => i.Ad.Contains(arama));
+                sorgu = sorgu.Where(i => i.Ad.Contains(arama) ||
+                                         (i.EtkenMadde != null && i.EtkenMadde.Contains(arama)));
 
             if (kategoriId.HasValue)
                 sorgu = sorgu.Where(i => i.KategoriId == kategoriId.Value);
@@ -84,11 +89,14 @@ namespace FarmaGo.Services
             // Böyle bir ilaç yoksa null döner
             if (ilac == null) return null;
 
+            var alternatifler = AlternatifleriBul(ilac, out bool etkenMaddeli);
+
             return new IlacDetayViewModel
             {
                 Id = ilac.Id,
                 Ad = ilac.Ad,
                 Aciklama = ilac.Aciklama,
+                EtkenMadde = ilac.EtkenMadde,
                 Fiyat = ilac.Fiyat,
                 ReceteGerekliMi = ilac.ReceteGerekliMi,
                 KategoriAdi = ilac.Kategori?.Ad ?? "",
@@ -105,8 +113,53 @@ namespace FarmaGo.Services
                         Telefon = s.Eczane.Telefon,
                         StoktaVar = s.StoktaVarMi,
                         AzKaldi = s.KritikMi
-                    }).ToList()
+                    }).ToList(),
+                Alternatifler = alternatifler,
+                AlternatifEtkenMaddeli = etkenMaddeli
             };
+        }
+
+        // Önce aynı etken maddeli ilaçları arar, bulamazsa aynı kategoridekileri döndürür
+        private List<AlternatifIlacSatiri> AlternatifleriBul(Ilac ilac, out bool etkenMaddeli)
+        {
+            var digerleri = _db.Ilaclar
+                .Include(i => i.Stoklar)
+                .Where(i => i.Id != ilac.Id);
+
+            List<Ilac> adaylar = new();
+            etkenMaddeli = false;
+
+            if (!string.IsNullOrWhiteSpace(ilac.EtkenMadde))
+            {
+                var etken = ilac.EtkenMadde.Trim();
+                adaylar = digerleri.Where(i => i.EtkenMadde == etken).ToList();
+                etkenMaddeli = adaylar.Any();
+            }
+
+            // Aynı etken maddeli ilaç yoksa aynı kategoriden benzer ürünler
+            if (!adaylar.Any())
+                adaylar = digerleri.Where(i => i.KategoriId == ilac.KategoriId).ToList();
+
+            return adaylar
+                .Select(a =>
+                {
+                    var stoklu = a.Stoklar.Where(s => s.StoktaVarMi).ToList();
+                    return new AlternatifIlacSatiri
+                    {
+                        Id = a.Id,
+                        Ad = a.Ad,
+                        Fiyat = a.Fiyat,
+                        ReceteGerekliMi = a.ReceteGerekliMi,
+                        GorselYolu = a.GorselYolu,
+                        StoktaVar = stoklu.Count > 0,
+                        AzKaldi = stoklu.Count > 0 && stoklu.All(s => s.KritikMi)
+                    };
+                })
+                // Stokta olanlar önce, kendi içinde ucuz olan önce
+                .OrderByDescending(a => a.StoktaVar)
+                .ThenBy(a => a.Fiyat)
+                .Take(EnFazlaAlternatif)
+                .ToList();
         }
     }
 }

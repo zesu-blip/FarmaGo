@@ -7,6 +7,9 @@ namespace FarmaGo.Models
         public string Ad { get; set; } = string.Empty;
         public string? Aciklama { get; set; }
 
+        // Alternatif ilaçları bulmak için (örn. Parasetamol)
+        public string? EtkenMadde { get; set; }
+
         [Column(TypeName = "decimal(18,2)")]
         public decimal Fiyat { get; set; }
 
