@@ -6,7 +6,7 @@ namespace FarmaGo.Services
 {
     public interface IIlacServisi
     {
-        IlacListeViewModel Listele(string? arama, int? kategoriId);
+        IlacListeViewModel Listele(string? arama, int? kategoriId, bool sadeceStokta, bool? receteGerekli);
         IlacDetayViewModel? DetayGetir(int id);
     }
 
@@ -19,7 +19,7 @@ namespace FarmaGo.Services
             _db = db;
         }
 
-        public IlacListeViewModel Listele(string? arama, int? kategoriId)
+        public IlacListeViewModel Listele(string? arama, int? kategoriId, bool sadeceStokta, bool? receteGerekli)
         {
             var sorgu = _db.Ilaclar
                 .Include(i => i.Kategori)
@@ -31,6 +31,13 @@ namespace FarmaGo.Services
 
             if (kategoriId.HasValue)
                 sorgu = sorgu.Where(i => i.KategoriId == kategoriId.Value);
+
+            // En az bir eczanede stoğu olanlar
+            if (sadeceStokta)
+                sorgu = sorgu.Where(i => i.Stoklar.Any(s => s.Miktar > 0));
+
+            if (receteGerekli.HasValue)
+                sorgu = sorgu.Where(i => i.ReceteGerekliMi == receteGerekli.Value);
 
             var ilaclar = sorgu.OrderBy(i => i.Ad).ToList();
 
@@ -60,7 +67,9 @@ namespace FarmaGo.Services
                 Ilaclar = satirlar,
                 Kategoriler = _db.IlacKategorileri.OrderBy(k => k.Ad).ToList(),
                 Arama = arama,
-                KategoriId = kategoriId
+                KategoriId = kategoriId,
+                SadeceStokta = sadeceStokta,
+                ReceteGerekli = receteGerekli
             };
         }
 

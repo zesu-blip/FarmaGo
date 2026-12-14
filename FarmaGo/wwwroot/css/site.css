@@ -173,3 +173,29 @@ a {
     width: 70%;
     height: 70%;
 }
+/* Küçük ekranlar (telefon) */
+@media (max-width: 575.98px) {
+    .hero {
+        padding: 1.5rem !important;
+    }
+
+        .hero h1 {
+            font-size: 1.9rem;
+        }
+
+    h2 {
+        font-size: 1.6rem;
+    }
+
+    .ilac-gorsel {
+        height: 140px;
+    }
+
+    .ilac-gorsel-buyuk {
+        height: 200px;
+    }
+
+    #harita {
+        height: 300px !important;
+    }
+}

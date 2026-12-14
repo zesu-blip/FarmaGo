@@ -20,7 +20,10 @@
                 </div>
             </form>
 
-            <p class="small mt-3 mb-0 opacity-75">@Model.IlacSayisi ilaç çeşidi &middot; @Model.EczaneSayisi eczane</p>
+            <p class="small mt-3 mb-0 opacity-75">
+                @Model.IlacSayisi ilaç çeşidi &middot; @Model.EczaneSayisi eczane
+                &middot; <a asp-controller="Ilaclar" asp-action="Index" asp-route-receteGerekli="false" asp-route-sadeceStokta="true" class="text-white">Reçetesiz ve stokta olanlar</a>
+            </p>
         </div>
 
         <div class="col-lg-5 d-none d-lg-block text-center">

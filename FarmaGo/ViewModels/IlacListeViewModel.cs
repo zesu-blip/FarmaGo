@@ -29,7 +29,16 @@ namespace FarmaGo.ViewModels
     {
         public List<IlacListeSatiri> Ilaclar { get; set; } = new();
         public List<IlacKategorisi> Kategoriler { get; set; } = new();
+
+        // Seçili filtreler
         public string? Arama { get; set; }
         public int? KategoriId { get; set; }
+        public bool SadeceStokta { get; set; }
+
+        // null: hepsi, true: sadece reçeteli, false: sadece reçetesiz
+        public bool? ReceteGerekli { get; set; }
+
+        public bool FiltreVar =>
+            !string.IsNullOrWhiteSpace(Arama) || KategoriId.HasValue || SadeceStokta || ReceteGerekli.HasValue;
     }
 }

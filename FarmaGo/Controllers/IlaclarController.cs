@@ -12,11 +12,13 @@ namespace FarmaGo.Controllers
             _ilacServisi = ilacServisi;
         }
 
-        public IActionResult Index(string? arama, int? kategoriId)
+        // Adres: /Ilaclar?arama=para&kategoriId=1&sadeceStokta=true&receteGerekli=false
+        public IActionResult Index(string? arama, int? kategoriId, bool sadeceStokta, bool? receteGerekli)
         {
-            var model = _ilacServisi.Listele(arama, kategoriId);
+            var model = _ilacServisi.Listele(arama, kategoriId, sadeceStokta, receteGerekli);
             return View(model);
         }
+
         // Adres: /Ilaclar/Detay/3
         public IActionResult Detay(int id)
         {
