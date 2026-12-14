@@ -1,0 +1,64 @@
+﻿@model FarmaGo.ViewModels.KatalogdanEkleViewModel
+@{
+    ViewData["Title"] = "Kataloğdan Ekle";
+}
+
+<a asp-controller="EczaciPaneli" asp-action="Index" class="btn btn-link ps-0">← Eczacı paneline dön</a>
+
+@if (Model.EczaneAdi == null)
+{
+    <div class="alert alert-warning">Hesabına henüz bir eczane atanmadı. Lütfen yönetici ile iletişime geç.</div>
+    return;
+}
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="mb-1">Kataloğdan Stoğa Ekle</h3>
+                <p class="text-muted small">@Model.EczaneAdi eczanesinin stoğunda henüz olmayan ürünler listeleniyor.</p>
+
+                @if (!Model.Ilaclar.Any())
+                {
+                    <div class="alert alert-info">
+                        Kataloğdaki tüm ürünler zaten stoğunda. Katalogda olmayan bir ürün için
+                        <a asp-controller="EczaciPaneli" asp-action="IlacEkle">yeni ürün ekleyebilirsin</a>.
+                    </div>
+                }
+                else
+                {
+                    <form asp-action="Ekle" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="IlacId" class="form-label"></label>
+                            <select asp-for="IlacId" asp-items="Model.Ilaclar" class="form-select">
+                                <option value="0">Seçin...</option>
+                            </select>
+                            <span asp-validation-for="IlacId" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="BaslangicStok" class="form-label"></label>
+                                <input asp-for="BaslangicStok" class="form-control" />
+                                <span asp-validation-for="BaslangicStok" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="KritikSeviye" class="form-label"></label>
+                                <input asp-for="KritikSeviye" class="form-control" />
+                                <span asp-validation-for="KritikSeviye" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-success">Stoğa ekle</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

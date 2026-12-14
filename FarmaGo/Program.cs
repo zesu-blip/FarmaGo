@@ -70,6 +70,8 @@ builder.Services.AddSingleton<IGorselDepolama, GorselDepolama>();
 builder.Services.AddScoped<INobetciEczaneServisi, NobetciEczaneServisi>();
 builder.Services.AddScoped<IAdminNobetServisi, AdminNobetServisi>();
 builder.Services.AddScoped<IFaturaServisi, FaturaServisi>();
+builder.Services.AddScoped<IEczaciEczaneServisi, EczaciEczaneServisi>();
+builder.Services.AddScoped<IEczaciKatalogServisi, EczaciKatalogServisi>();
 
 var app = builder.Build();
 
