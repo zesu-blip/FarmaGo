@@ -1,5 +1,4 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using FarmaGo.Models;
 
 namespace FarmaGo.ViewModels
 {
@@ -16,10 +15,27 @@ namespace FarmaGo.ViewModels
         public string AcikAdres { get; set; } = string.Empty;
     }
 
+    // Düzenleme formu: aynı alanlar + hangi adres olduğu
+    public class AdresDuzenleViewModel : AdresViewModel
+    {
+        public int Id { get; set; }
+    }
+
+    // Listedeki adres satırı
+    public class AdresSatiri
+    {
+        public int Id { get; set; }
+        public string Baslik { get; set; } = string.Empty;
+        public string AcikAdres { get; set; } = string.Empty;
+
+        // true ise düzenlenemez ve silinemez
+        public bool SiparisteKullanildi { get; set; }
+    }
+
     // Sayfada hem adres listesi hem yeni adres formu var
     public class AdreslerViewModel
     {
-        public List<Adres> Liste { get; set; } = new();
+        public List<AdresSatiri> Liste { get; set; } = new();
         public AdresViewModel Yeni { get; set; } = new();
     }
 }

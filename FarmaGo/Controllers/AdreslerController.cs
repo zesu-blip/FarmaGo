@@ -21,7 +21,7 @@ namespace FarmaGo.Controllers
 
         public IActionResult Index()
         {
-            return View(new AdreslerViewModel { Liste = _adresServisi.Listele(KullaniciId) });
+            return View(new AdreslerViewModel { Liste = _adresServisi.ListeleDetayli(KullaniciId) });
         }
 
         [HttpPost]
@@ -33,13 +33,40 @@ namespace FarmaGo.Controllers
                 // Hata varsa listeyi yeniden doldurup formu geri göster
                 return View("Index", new AdreslerViewModel
                 {
-                    Liste = _adresServisi.Listele(KullaniciId),
+                    Liste = _adresServisi.ListeleDetayli(KullaniciId),
                     Yeni = yeni
                 });
             }
 
             _adresServisi.Ekle(KullaniciId, yeni);
             TempData["Mesaj"] = "Adres eklendi.";
+            return RedirectToAction("Index");
+        }
+
+        // Adres: /Adresler/Duzenle/3
+        [HttpGet]
+        public IActionResult Duzenle(int id)
+        {
+            var model = _adresServisi.DuzenleFormu(KullaniciId, id);
+            if (model == null) return NotFound();   // yok ya da başkasına ait
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Duzenle(AdresDuzenleViewModel model)
+        {
+            if (!ModelState.IsValid) return View(model);
+
+            var (basarili, mesaj) = _adresServisi.Guncelle(KullaniciId, model);
+
+            if (!basarili)
+            {
+                ModelState.AddModelError(string.Empty, mesaj);
+                return View(model);
+            }
+
+            TempData["Mesaj"] = mesaj;
             return RedirectToAction("Index");
         }
 

@@ -1,0 +1,39 @@
+﻿@model FarmaGo.ViewModels.AdresDuzenleViewModel
+@{
+    ViewData["Title"] = "Adresi Düzenle";
+}
+
+<a asp-action="Index" class="btn btn-link ps-0">← Adreslerime dön</a>
+
+<div class="row">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="mb-3">Adresi Düzenle</h3>
+
+                <form asp-action="Duzenle" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Baslik" class="form-label"></label>
+                        <input asp-for="Baslik" class="form-control" />
+                        <span asp-validation-for="Baslik" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="AcikAdres" class="form-label"></label>
+                        <textarea asp-for="AcikAdres" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="AcikAdres" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Kaydet</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
