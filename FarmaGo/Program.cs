@@ -67,6 +67,8 @@ builder.Services.AddScoped<IAdminSiparisServisi, AdminSiparisServisi>();
 builder.Services.AddScoped<IAnaSayfaServisi, AnaSayfaServisi>();
 builder.Services.AddScoped<IProfilServisi, ProfilServisi>();
 builder.Services.AddSingleton<IGorselDepolama, GorselDepolama>();
+builder.Services.AddScoped<INobetciEczaneServisi, NobetciEczaneServisi>();
+builder.Services.AddScoped<IAdminNobetServisi, AdminNobetServisi>();
 
 var app = builder.Build();
 
@@ -76,6 +78,7 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<FarmaGoDbContext>();
     VeriYukleyici.Yukle(db);
     EtkenMaddeYukleyici.Yukle(db);
+    NobetYukleyici.Yukle(db);
     await RolYukleyici.YukleAsync(scope.ServiceProvider);
 }
 

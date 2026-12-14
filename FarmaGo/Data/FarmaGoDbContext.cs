@@ -16,6 +16,7 @@ namespace FarmaGo.Data
         public DbSet<Musteri> Musteriler { get; set; }
         public DbSet<Eczaci> Eczacilar { get; set; }
         public DbSet<Eczane> Eczaneler { get; set; }
+        public DbSet<NobetKaydi> NobetKayitlari { get; set; }
         public DbSet<IlacKategorisi> IlacKategorileri { get; set; }
         public DbSet<Ilac> Ilaclar { get; set; }
         public DbSet<Stok> Stoklar { get; set; }

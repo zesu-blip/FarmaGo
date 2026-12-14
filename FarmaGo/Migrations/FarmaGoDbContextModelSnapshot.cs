@@ -241,6 +241,33 @@ namespace FarmaGo.Migrations
                     b.UseTphMappingStrategy();
                 });
 
+            modelBuilder.Entity("FarmaGo.Models.NobetKaydi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Baslangic")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Bitis")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EczaneId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("OlusturmaTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EczaneId");
+
+                    b.ToTable("NobetKayitlari");
+                });
+
             modelBuilder.Entity("FarmaGo.Models.Recete", b =>
                 {
                     b.Property<int>("Id")
@@ -598,6 +625,17 @@ namespace FarmaGo.Migrations
                         .IsRequired();
 
                     b.Navigation("Kategori");
+                });
+
+            modelBuilder.Entity("FarmaGo.Models.NobetKaydi", b =>
+                {
+                    b.HasOne("FarmaGo.Models.Eczane", "Eczane")
+                        .WithMany()
+                        .HasForeignKey("EczaneId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Eczane");
                 });
 
             modelBuilder.Entity("FarmaGo.Models.Recete", b =>

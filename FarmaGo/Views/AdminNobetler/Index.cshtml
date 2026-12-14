@@ -1,0 +1,79 @@
+﻿@model FarmaGo.ViewModels.AdminNobetViewModel
+@{
+    ViewData["Title"] = "Nöbet Çizelgesi (Yönetim)";
+}
+
+<h2 class="mb-3">Nöbet Çizelgesi</h2>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="mb-3">Yeni nöbet kaydı</h5>
+
+        <form asp-action="Ekle" method="post" class="row g-2 align-items-end">
+            <div class="col-lg-4">
+                <label for="eczaneId" class="form-label small mb-1">Eczane</label>
+                <select id="eczaneId" name="eczaneId" asp-items="Model.Eczaneler" class="form-select" required>
+                    <option value="">Seçin...</option>
+                </select>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <label for="baslangic" class="form-label small mb-1">Başlangıç</label>
+                <input type="datetime-local" id="baslangic" name="baslangic" value="@Model.VarsayilanBaslangic" class="form-control" required />
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <label for="bitis" class="form-label small mb-1">Bitiş</label>
+                <input type="datetime-local" id="bitis" name="bitis" value="@Model.VarsayilanBitis" class="form-control" required />
+            </div>
+            <div class="col-lg-2 d-grid">
+                <button type="submit" class="btn btn-success">Ekle</button>
+            </div>
+        </form>
+        <div class="form-text mt-2">Bir kayıt en fazla 7 gün olabilir. Aynı eczane için çakışan kayıt eklenemez.</div>
+    </div>
+</div>
+
+@if (!Model.Kayitlar.Any())
+{
+    <div class="alert alert-info">Henüz nöbet kaydı yok.</div>
+    return;
+}
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Eczane</th>
+                <th>Başlangıç</th>
+                <th>Bitiş</th>
+                <th>Durum</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var k in Model.Kayitlar)
+            {
+                <tr>
+                    <td><strong>@k.EczaneAdi</strong></td>
+                    <td>@k.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@k.Bitis.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td><span class="badge @k.DurumRenk">@k.Durum</span></td>
+                    <td>
+                        <form asp-action="Sil" method="post" onsubmit="return confirm('Bu nöbet kaydı silinsin mi?');">
+                            <input type="hidden" name="id" value="@k.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

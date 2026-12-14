@@ -1,0 +1,119 @@
+﻿@model FarmaGo.ViewModels.NobetciListeViewModel
+@{
+    ViewData["Title"] = "Nöbetçi Eczaneler";
+}
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="mb-0">Nöbetçi Eczaneler</h2>
+    <button type="button" class="btn btn-success" onclick="konumumuKullan()">Konumumu kullan</button>
+</div>
+
+<p class="text-muted">@Model.Simdi.ToString("dd.MM.yyyy HH:mm") itibarıyla nöbetçi olan eczaneler.</p>
+
+@if (Model.DemoKonum)
+{
+    <div class="alert alert-secondary">
+        Şu an demo bir konuma göre sıralanıyor. Gerçek konumunu kullanmak için "Konumumu kullan" düğmesine bas.
+    </div>
+}
+
+<div id="konumHata" class="alert alert-warning d-none"></div>
+
+@if (!Model.Eczaneler.Any())
+{
+    <div class="alert alert-info">Şu an kayıtlı nöbetçi eczane bulunmuyor.</div>
+    return;
+}
+
+<div id="harita" class="rounded shadow-sm mb-4" style="height: 380px;"></div>
+
+<div class="row row-cols-1 row-cols-md-2 g-3">
+    @foreach (var e in Model.Eczaneler)
+    {
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h5 class="card-title">@e.Ad</h5>
+                        <span class="badge bg-success">@e.UzaklikKm.ToString("N1") km</span>
+                    </div>
+                    <span class="badge bg-dark mb-2">Nöbetçi</span>
+                    <p class="mb-1 small">@e.AcikAdres</p>
+                    <p class="mb-1 small text-muted">@e.Telefon</p>
+                    <p class="mb-0 small text-muted">Nöbet bitişi: @e.NobetBitis.ToString("dd.MM.yyyy HH:mm")</p>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        var kullanici = [@Json.Serialize(Model.Enlem), @Json.Serialize(Model.Boylam)];
+        var eczaneler = @Json.Serialize(Model.Eczaneler.Select(e => new {
+            ad = e.Ad,
+            adres = e.AcikAdres,
+            telefon = e.Telefon,
+            enlem = e.Enlem,
+            boylam = e.Boylam,
+            km = Math.Round(e.UzaklikKm, 1)
+        }));
+
+        var harita = L.map('harita').setView(kullanici, 12);
+
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap katkıda bulunanlar'
+        }).addTo(harita);
+
+        L.circleMarker(kullanici, { radius: 9, color: '#0d6efd', fillColor: '#0d6efd', fillOpacity: 0.8 })
+            .addTo(harita)
+            .bindPopup('Konumun');
+
+        var noktalar = [kullanici];
+
+        eczaneler.forEach(function (e) {
+            var kutu = document.createElement('div');
+
+            var baslik = document.createElement('strong');
+            baslik.textContent = e.ad;
+            kutu.appendChild(baslik);
+
+            kutu.appendChild(document.createElement('br'));
+            kutu.appendChild(document.createTextNode(e.adres));
+            kutu.appendChild(document.createElement('br'));
+            kutu.appendChild(document.createTextNode(e.telefon + ' • ' + e.km + ' km'));
+
+            L.marker([e.enlem, e.boylam]).addTo(harita).bindPopup(kutu);
+            noktalar.push([e.enlem, e.boylam]);
+        });
+
+        harita.fitBounds(noktalar, { padding: [30, 30] });
+
+        function konumumuKullan() {
+            var hata = document.getElementById("konumHata");
+            hata.classList.add("d-none");
+
+            if (!navigator.geolocation) {
+                hata.textContent = "Tarayıcın konum özelliğini desteklemiyor.";
+                hata.classList.remove("d-none");
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                function (konum) {
+                    var enlem = konum.coords.latitude.toFixed(6);
+                    var boylam = konum.coords.longitude.toFixed(6);
+                    window.location.href = "/NobetciEczaneler?enlem=" + enlem + "&boylam=" + boylam;
+                },
+                function () {
+                    hata.textContent = "Konum alınamadı. Tarayıcıda konum iznini kontrol et.";
+                    hata.classList.remove("d-none");
+                }
+            );
+        }
+    </script>
+}
