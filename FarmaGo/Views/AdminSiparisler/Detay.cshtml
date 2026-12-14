@@ -9,6 +9,7 @@
     <div>
         <h2 class="mb-1">Sipariş #@Model.Id</h2>
         <p class="text-muted mb-0">@Model.Tarih.ToString("dd.MM.yyyy HH:mm")</p>
+        <a asp-controller="Fatura" asp-action="Goster" asp-route-id="@Model.Id" class="btn btn-outline-success btn-sm mt-2" target="_blank">Faturayı görüntüle</a>
     </div>
     <span class="badge bg-success fs-6">@Model.DurumYazisi</span>
 </div>

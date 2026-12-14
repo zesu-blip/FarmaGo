@@ -1,0 +1,95 @@
+﻿@model FarmaGo.ViewModels.FaturaViewModel
+@{
+    ViewData["Title"] = "Fatura " + Model.FaturaNo;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+    <a href="javascript:history.back()" class="btn btn-link ps-0">← Geri dön</a>
+    <button type="button" class="btn btn-success" onclick="window.print()">Yazdır / PDF olarak kaydet</button>
+</div>
+
+<div class="fatura">
+    <div class="d-flex justify-content-between align-items-start mb-4">
+        <div class="d-flex align-items-center gap-2">
+            <svg width="40" height="40" viewBox="0 0 32 32" aria-hidden="true">
+                <rect x="2" y="2" width="28" height="28" rx="8" fill="#6f42c1" />
+                <path d="M13 8h6v5h5v6h-5v5h-6v-5H8v-6h5z" fill="#ffffff" />
+            </svg>
+            <div>
+                <div class="fs-4 fw-bold" style="color: var(--fg-primary-dark);">FarmaGo</div>
+                <div class="small text-muted">Dijital Eczane Platformu</div>
+            </div>
+        </div>
+        <div class="text-end">
+            <div class="fs-3 fw-bold fatura-baslik">FATURA</div>
+            <div class="small">No: <strong>@Model.FaturaNo</strong></div>
+            <div class="small">Tarih: @Model.Tarih.ToString("dd.MM.yyyy HH:mm")</div>
+            <div class="small text-muted">Sipariş durumu: @Model.DurumYazisi</div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-sm-6">
+            <div class="small text-muted text-uppercase">Satıcı</div>
+            <div class="fw-bold">@Model.EczaneAdi</div>
+            <div class="small">@Model.EczaneAdres</div>
+            <div class="small">@Model.EczaneTelefon</div>
+        </div>
+        <div class="col-sm-6">
+            <div class="small text-muted text-uppercase">Alıcı</div>
+            <div class="fw-bold">@Model.MusteriAdSoyad</div>
+            <div class="small">@Model.MusteriEposta</div>
+            <div class="small">Teslimat (@Model.AdresBasligi): @Model.TeslimatAdresi</div>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Ürün</th>
+                    <th class="text-end">Adet</th>
+                    <th class="text-end">Birim fiyat</th>
+                    <th class="text-end">Tutar</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.Satirlar)
+                {
+                    <tr>
+                        <td>@s.IlacAdi</td>
+                        <td class="text-end">@s.Adet</td>
+                        <td class="text-end">@s.BirimFiyat.ToString("N2") ₺</td>
+                        <td class="text-end">@s.AraToplam.ToString("N2") ₺</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="row justify-content-end">
+        <div class="col-sm-6 col-lg-4">
+            <table class="table table-sm mb-0">
+                <tbody>
+                    <tr>
+                        <td>KDV hariç toplam</td>
+                        <td class="text-end">@Model.KdvHaricToplam.ToString("N2") ₺</td>
+                    </tr>
+                    <tr>
+                        <td>KDV (%@((Model.KdvOrani * 100).ToString("0")))</td>
+                        <td class="text-end">@Model.KdvTutari.ToString("N2") ₺</td>
+                    </tr>
+                    <tr class="fw-bold">
+                        <td>Genel toplam</td>
+                        <td class="text-end">@Model.GenelToplam.ToString("N2") ₺</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <hr class="my-4" />
+    <p class="small text-muted mb-0">
+        Fiyatlara KDV dahildir. Bu belge ders projesi kapsamında demo amaçlı üretilmiştir, mali değeri yoktur.
+    </p>
+</div>

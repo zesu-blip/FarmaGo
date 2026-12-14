@@ -35,6 +35,7 @@
                     <td><span class="badge @s.DurumRenk">@s.DurumYazisi</span></td>
                     <td>
                         <a asp-action="Detay" asp-route-id="@s.Id" class="btn btn-sm btn-outline-success">Detay</a>
+                        <a asp-controller="Fatura" asp-action="Goster" asp-route-id="@s.Id" class="btn btn-sm btn-outline-secondary" target="_blank">Fatura</a>
                     </td>
                 </tr>
             }

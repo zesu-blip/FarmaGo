@@ -46,7 +46,10 @@
                         }
                     </ul>
 
-                    <p class="fw-bold mb-3">@s.Toplam.ToString("N2") ₺</p>
+                    <p class="fw-bold mb-2">@s.Toplam.ToString("N2") ₺</p>
+                    <div class="mb-3">
+                        <a asp-controller="Fatura" asp-action="Goster" asp-route-id="@s.Id" class="btn btn-sm btn-outline-secondary" target="_blank">Fatura</a>
+                    </div>
 
                     @if (s.SonrakiAdimYazisi != null)
                     {
