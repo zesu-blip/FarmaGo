@@ -1,48 +1,136 @@
 ﻿@model FarmaGo.ViewModels.NobetciListeViewModel
+
 @{
     ViewData["Title"] = "Nöbetçi Eczaneler";
 }
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
-<div class="d-flex justify-content-between align-items-center mb-2">
-    <h2 class="mb-0">Nöbetçi Eczaneler</h2>
-    <button type="button" class="btn btn-success" onclick="konumumuKullan()">Konumumu kullan</button>
-</div>
+<div class="nobetci-page">
 
-<p class="text-muted">@Model.Simdi.ToString("dd.MM.yyyy HH:mm") itibarıyla nöbetçi olan eczaneler.</p>
+    <div class="nobetci-header">
+        <div>
+            <span class="nobetci-eyebrow">
+                <i class="bi bi-moon-stars-fill"></i> 7/24 Yanınızdayız
+            </span>
+            <h2>Nöbetçi Eczaneler</h2>
+            <p>Size en yakın nöbetçi eczaneleri kolayca keşfedin.</p>
+        </div>
 
-@if (Model.DemoKonum)
-{
-    <div class="alert alert-secondary">
-        Şu an demo bir konuma göre sıralanıyor. Gerçek konumunu kullanmak için "Konumumu kullan" düğmesine bas.
+        <button type="button" class="nobetci-location-btn" onclick="konumumuKullan()">
+            <i class="bi bi-geo-alt-fill"></i>
+            Konumumu kullan
+        </button>
     </div>
-}
 
-<div id="konumHata" class="alert alert-warning d-none"></div>
+    <div class="nobetci-time-info">
+        <i class="bi bi-clock-history"></i>
+        <span>
+            @Model.Simdi.ToString("dd.MM.yyyy HH:mm") itibarıyla nöbetçi olan eczaneler listelenmektedir.
+        </span>
+    </div>
 
-@if (!Model.Eczaneler.Any())
-{
-    <div class="alert alert-info">Şu an kayıtlı nöbetçi eczane bulunmuyor.</div>
-    return;
-}
-
-<div id="harita" class="rounded shadow-sm mb-4" style="height: 380px;"></div>
-
-<div class="row row-cols-1 row-cols-md-2 g-3">
-    @foreach (var e in Model.Eczaneler)
+    @if (Model.DemoKonum)
     {
-        <div class="col">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <h5 class="card-title">@e.Ad</h5>
-                        <span class="badge bg-success">@e.UzaklikKm.ToString("N1") km</span>
+        <div class="nobetci-demo-info">
+            <i class="bi bi-info-circle-fill"></i>
+            <div>
+                <strong>Yakınınızdaki nöbetçi eczaneler</strong>
+                <p>Eczaneler örnek bir konuma göre sıralanıyor. Kendi konumunuzu kullanmak için konum düğmesine basabilirsiniz.</p>
+            </div>
+        </div>
+    }
+
+    <div id="konumHata" class="alert alert-warning d-none"></div>
+
+    @if (!Model.Eczaneler.Any())
+    {
+        <div class="nobetci-empty">
+            <i class="bi bi-shop"></i>
+            <h4>Şu an nöbetçi eczane bulunamadı</h4>
+            <p>Bu konum için kayıtlı nöbetçi eczane bulunmuyor.</p>
+        </div>
+    }
+    else
+    {
+        <div class="nobetci-content">
+
+            <div class="nobetci-map-wrapper">
+                <div class="nobetci-section-heading">
+                    <div>
+                        <h5><i class="bi bi-map"></i> Eczane Haritası</h5>
+                        <span>Nöbetçi eczanelerin konumları</span>
                     </div>
-                    <span class="badge bg-dark mb-2">Nöbetçi</span>
-                    <p class="mb-1 small">@e.AcikAdres</p>
-                    <p class="mb-1 small text-muted">@e.Telefon</p>
-                    <p class="mb-0 small text-muted">Nöbet bitişi: @e.NobetBitis.ToString("dd.MM.yyyy HH:mm")</p>
+                    <span class="nobetci-count">@Model.Eczaneler.Count() eczane</span>
+                </div>
+
+                <div id="harita"></div>
+
+                <div class="nobetci-map-footer">
+                    <span><i class="bi bi-geo-alt-fill"></i> Konumunuz</span>
+                    <span><i class="bi bi-hospital-fill"></i> Nöbetçi eczane</span>
+                </div>
+            </div>
+
+            <div class="nobetci-list-wrapper">
+                <div class="nobetci-section-heading">
+                    <div>
+                        <h5><i class="bi bi-list-ul"></i> Nöbetçi Eczaneler</h5>
+                        <span>Size yakın eczaneler</span>
+                    </div>
+                </div>
+
+                <div class="nobetci-list">
+                    @foreach (var e in Model.Eczaneler)
+                    {
+                        <div class="nobetci-card"
+                             data-lat="@e.Enlem"
+                             data-lng="@e.Boylam">
+
+                            <div class="nobetci-card-top">
+                                <div class="nobetci-pharmacy-icon">
+                                    <i class="bi bi-hospital"></i>
+                                </div>
+
+                                <div class="nobetci-distance">
+                                    <i class="bi bi-geo-alt"></i>
+                                    @e.UzaklikKm.ToString("N1") km
+                                </div>
+                            </div>
+
+                            <div class="nobetci-card-body">
+                                <div class="nobetci-card-title">
+                                    <h6>@e.Ad</h6>
+                                    <span class="nobetci-status">
+                                        <span></span> Nöbetçi
+                                    </span>
+                                </div>
+
+                                <p>
+                                    <i class="bi bi-geo-alt"></i>
+                                    @e.AcikAdres
+                                </p>
+
+                                <p>
+                                    <i class="bi bi-telephone"></i>
+                                    @e.Telefon
+                                </p>
+
+                                <div class="nobetci-end-time">
+                                    <i class="bi bi-clock"></i>
+                                    Nöbet bitişi:
+                                    <strong>@e.NobetBitis.ToString("dd.MM.yyyy HH:mm")</strong>
+                                </div>
+
+                                <button type="button"
+                                        class="nobetci-map-btn"
+                                        onclick="eczaneGoster(@e.Enlem.ToString(System.Globalization.CultureInfo.InvariantCulture), @e.Boylam.ToString(System.Globalization.CultureInfo.InvariantCulture), this)">
+                                    <i class="bi bi-map"></i>
+                                    Haritada göster
+                                </button>
+                            </div>
+                        </div>
+                    }
                 </div>
             </div>
         </div>
@@ -51,69 +139,120 @@
 
 @section Scripts {
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script>
-        var kullanici = [@Json.Serialize(Model.Enlem), @Json.Serialize(Model.Boylam)];
-        var eczaneler = @Json.Serialize(Model.Eczaneler.Select(e => new {
-            ad = e.Ad,
-            adres = e.AcikAdres,
-            telefon = e.Telefon,
-            enlem = e.Enlem,
-            boylam = e.Boylam,
-            km = Math.Round(e.UzaklikKm, 1)
-        }));
 
-        var harita = L.map('harita').setView(kullanici, 12);
+    @if (Model.Eczaneler.Any())
+    {
+        <script>
+            var kullanici = [
+                @Json.Serialize(Model.Enlem),
+                @Json.Serialize(Model.Boylam)
+            ];
 
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '&copy; OpenStreetMap katkıda bulunanlar'
-        }).addTo(harita);
+            var eczaneler = @Json.Serialize(Model.Eczaneler.Select(e => new {
+                ad = e.Ad,
+                adres = e.AcikAdres,
+                telefon = e.Telefon,
+                enlem = e.Enlem,
+                boylam = e.Boylam,
+                km = Math.Round(e.UzaklikKm, 1),
+                nobetBitis = e.NobetBitis.ToString("dd.MM.yyyy HH:mm")
+            }));
 
-        L.circleMarker(kullanici, { radius: 9, color: '#0d6efd', fillColor: '#0d6efd', fillOpacity: 0.8 })
-            .addTo(harita)
-            .bindPopup('Konumun');
+            var harita = L.map('harita').setView(kullanici, 12);
 
-        var noktalar = [kullanici];
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap katkıda bulunanlar'
+            }).addTo(harita);
 
-        eczaneler.forEach(function (e) {
-            var kutu = document.createElement('div');
+            L.circleMarker(kullanici, {
+                radius: 9,
+                color: '#6f42c1',
+                fillColor: '#8b5cf6',
+                fillOpacity: 1,
+                weight: 3
+            }).addTo(harita).bindPopup('Konumunuz');
 
-            var baslik = document.createElement('strong');
-            baslik.textContent = e.ad;
-            kutu.appendChild(baslik);
+            var noktalar = [kullanici];
+            var markerlar = [];
 
-            kutu.appendChild(document.createElement('br'));
-            kutu.appendChild(document.createTextNode(e.adres));
-            kutu.appendChild(document.createElement('br'));
-            kutu.appendChild(document.createTextNode(e.telefon + ' • ' + e.km + ' km'));
+            eczaneler.forEach(function (e, index) {
+                var kutu = document.createElement('div');
 
-            L.marker([e.enlem, e.boylam]).addTo(harita).bindPopup(kutu);
-            noktalar.push([e.enlem, e.boylam]);
-        });
+                var baslik = document.createElement('strong');
+                baslik.textContent = e.ad;
+                kutu.appendChild(baslik);
 
-        harita.fitBounds(noktalar, { padding: [30, 30] });
+                kutu.appendChild(document.createElement('br'));
+                kutu.appendChild(document.createTextNode(e.adres));
+                kutu.appendChild(document.createElement('br'));
+                kutu.appendChild(document.createTextNode(e.telefon + ' • ' + e.km + ' km'));
 
-        function konumumuKullan() {
-            var hata = document.getElementById("konumHata");
-            hata.classList.add("d-none");
+                var marker = L.marker([e.enlem, e.boylam])
+                    .addTo(harita)
+                    .bindPopup(kutu);
 
-            if (!navigator.geolocation) {
-                hata.textContent = "Tarayıcın konum özelliğini desteklemiyor.";
-                hata.classList.remove("d-none");
-                return;
+                markerlar.push(marker);
+                noktalar.push([e.enlem, e.boylam]);
+            });
+
+            harita.fitBounds(noktalar, { padding: [30, 30] });
+
+            function eczaneGoster(enlem, boylam, buton) {
+                document.querySelectorAll('.nobetci-card').forEach(function (kart) {
+                    kart.classList.remove('active');
+                });
+
+                var kart = buton.closest('.nobetci-card');
+                kart.classList.add('active');
+
+                var index = Array.from(document.querySelectorAll('.nobetci-card')).indexOf(kart);
+
+                harita.setView([enlem, boylam], 16);
+                markerlar[index].openPopup();
+
+                if (window.innerWidth < 768) {
+                    document.getElementById('harita').scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center'
+                    });
+                }
             }
 
-            navigator.geolocation.getCurrentPosition(
-                function (konum) {
-                    var enlem = konum.coords.latitude.toFixed(6);
-                    var boylam = konum.coords.longitude.toFixed(6);
-                    window.location.href = "/NobetciEczaneler?enlem=" + enlem + "&boylam=" + boylam;
-                },
-                function () {
-                    hata.textContent = "Konum alınamadı. Tarayıcıda konum iznini kontrol et.";
+            function konumumuKullan() {
+                var hata = document.getElementById("konumHata");
+                hata.classList.add("d-none");
+
+                if (!navigator.geolocation) {
+                    hata.textContent = "Tarayıcınız konum özelliğini desteklemiyor.";
                     hata.classList.remove("d-none");
+                    return;
                 }
-            );
-        }
-    </script>
+
+                navigator.geolocation.getCurrentPosition(
+                    function (konum) {
+                        var enlem = konum.coords.latitude.toFixed(6);
+                        var boylam = konum.coords.longitude.toFixed(6);
+
+                        window.location.href =
+                            "/NobetciEczaneler?enlem=" + enlem + "&boylam=" + boylam;
+                    },
+                    function () {
+                        hata.textContent = "Konum alınamadı. Tarayıcınızın konum iznini kontrol edebilirsiniz.";
+                        hata.classList.remove("d-none");
+                    }
+                );
+            }
+        </script>
+    }
+    else
+    {
+        <script>
+            function konumumuKullan() {
+                var hata = document.getElementById("konumHata");
+                hata.textContent = "Şu anda gösterilecek nöbetçi eczane bulunmuyor.";
+                hata.classList.remove("d-none");
+            }
+        </script>
+    }
 }

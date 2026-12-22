@@ -1,121 +1,694 @@
 ﻿@model FarmaGo.ViewModels.AnaSayfaViewModel
+
 @{
     ViewData["Title"] = "Ana Sayfa";
 }
 
-<section class="hero p-4 p-md-5 mb-5 shadow">
-    <div class="row align-items-center">
-        <div class="col-lg-7">
-            <h1 class="display-5 fw-bold">İlacın bir tık uzağında</h1>
-            <p class="lead mb-4">
-                İlacını ara, reçeteni ekle, sana uygun eczaneden siparişini ver ve teslimatı takip et.
-            </p>
+<!-- HERO / BANNER -->
+<section class="container-fluid px-0">
+    <div class="container py-4">
+        <div class="rounded-5 overflow-hidden p-4 p-lg-5"
+             style="background: linear-gradient(120deg, #5526a8 0%, #7545c5 55%, #9871df 100%);">
 
-            <form asp-controller="Ilaclar" asp-action="Index" method="get" class="row g-2">
-                <div class="col-sm-9">
-                    <input type="text" name="arama" class="form-control form-control-lg" placeholder="İlaç adı ara..." />
+            <div class="row align-items-center g-4">
+                <div class="col-lg-7 text-white">
+                    <span class="badge rounded-pill px-3 py-2 mb-3"
+                          style="background: rgba(255,255,255,.18);">
+                        <i class="bi bi-heart-pulse me-1"></i>
+                        Dijital Eczane Deneyimi
+                    </span>
+
+                    <h1 class="display-4 fw-bold mb-3">
+                        İlacın bir tık uzağında!
+                    </h1>
+
+                    <p class="fs-5 mb-4" style="color: #eee5ff;">
+                        Reçetenizi kolayca yükleyin, ihtiyacınız olan
+                        ilaçları bulun. FarmaGo ile sağlığınız için
+                        gerekenler kapınıza kadar gelsin.
+                    </p>
+
+                    <form asp-controller="Ilaclar"
+                          asp-action="Index"
+                          method="get"
+                          class="bg-white rounded-4 p-2 d-flex flex-column flex-sm-row gap-2 mb-4">
+
+                        <div class="d-flex align-items-center flex-grow-1 px-2">
+                            <i class="bi bi-search fs-5 text-secondary me-2"></i>
+                            <input type="text"
+                                   name="arama"
+                                   class="form-control border-0 shadow-none"
+                                   placeholder="İlaç veya ürün arayın..." />
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-lg rounded-3 px-4 text-white"
+                                style="background: #6536b4;">
+                            İlaç Ara
+                        </button>
+                    </form>
+
+                    <div class="d-flex flex-wrap gap-4">
+                        <a asp-controller="Ilaclar"
+                           asp-action="Index"
+                           class="text-white text-decoration-none">
+                            <i class="bi bi-capsule me-1"></i>
+                            Ürünleri Keşfet
+                        </a>
+
+                        <a asp-controller="Eczaneler"
+                           asp-action="Nobetci"
+                           class="text-white text-decoration-none">
+                            <i class="bi bi-geo-alt me-1"></i>
+                            Nöbetçi Eczaneler
+                        </a>
+                    </div>
                 </div>
-                <div class="col-sm-3 d-grid">
-                    <button type="submit" class="btn btn-light btn-lg fw-semibold hero-btn">Ara</button>
+
+                <div class="col-lg-5 text-center">
+                    <img src="~/farmago-kurye-illustration.png"
+                         asp-append-version="true"
+                         alt="FarmaGo ilaç teslimat illüstrasyonu"
+                         class="img-fluid hero-illustration" />
                 </div>
-            </form>
-
-            <p class="small mt-3 mb-0 opacity-75">
-                @Model.IlacSayisi ilaç çeşidi &middot; @Model.EczaneSayisi eczane
-                &middot; <a asp-controller="Ilaclar" asp-action="Index" asp-route-receteGerekli="false" asp-route-sadeceStokta="true" class="text-white">Reçetesiz ve stokta olanlar</a>
-                &middot; <a asp-controller="NobetciEczaneler" asp-action="Index" class="text-white">Nöbetçi eczaneler</a>
-            </p>
-        </div>
-
-        <div class="col-lg-5 d-none d-lg-block text-center">
-            <svg viewBox="0 0 240 200" width="100%" style="max-width: 320px;" aria-hidden="true">
-                <circle cx="120" cy="100" r="88" fill="#ffffff" fill-opacity="0.12" />
-                <rect x="95" y="28" width="50" height="28" rx="8" fill="#ffffff" fill-opacity="0.85" />
-                <rect x="70" y="48" width="100" height="112" rx="18" fill="#ffffff" />
-                <path d="M110 74h20v20h20v20h-20v20h-20v-20H90V94h20z" fill="#6f42c1" />
-            </svg>
+            </div>
         </div>
     </div>
 </section>
 
-<div class="row g-4 mb-5">
-    <div class="col-lg-5">
-        <div class="card shadow-sm h-100">
-            <div class="card-body p-4">
-                <h4 class="mb-2">Reçeten mi var?</h4>
-                <p class="text-muted">Dosya yükle, reçete kodunu yaz ya da QR kodunu okut.</p>
+<!-- İLAÇ VE SAĞLIK ÜRÜNLERİ KATEGORİLERİ -->
+<section class="container py-5">
+    <div class="text-center mb-4">
+        <span class="category-subtitle">FARMAGO'YU KEŞFEDİN</span>
+        <h2 class="fw-bold mt-2">İhtiyacınıza uygun kategoriyi seçin</h2>
+        <p class="text-secondary">
+            Sağlığınız için aradığınız ürünlere kolayca ulaşın.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Ağrı Kesici -->
+        <div class="col-6 col-md-4 col-lg-3">
+            <a asp-controller="Ilaclar" asp-action="Index"
+               asp-route-kategoriId="1"
+               class="category-card category-purple">
+                <div class="category-icon">
+                    <i class="bi bi-capsule"></i>
+                </div>
+                <h5>Ağrı Kesici</h5>
+                <span>Ürünleri keşfet <i class="bi bi-arrow-right"></i></span>
+            </a>
+        </div>
+
+        <!-- Soğuk Algınlığı -->
+        <div class="col-6 col-md-4 col-lg-3">
+            <a asp-controller="Ilaclar" asp-action="Index"
+               asp-route-kategoriId="2"
+               class="category-card category-blue">
+                <div class="category-icon">
+                    <i class="bi bi-thermometer-half"></i>
+                </div>
+                <h5>Soğuk Algınlığı</h5>
+                <span>Ürünleri keşfet <i class="bi bi-arrow-right"></i></span>
+            </a>
+        </div>
+
+        <!-- Vitamin ve Takviye -->
+        <div class="col-6 col-md-4 col-lg-3">
+            <a asp-controller="Ilaclar" asp-action="Index"
+               asp-route-kategoriId="3"
+               class="category-card category-orange">
+                <div class="category-icon">
+                    <i class="bi bi-heart-pulse"></i>
+                </div>
+                <h5>Vitamin ve Takviye</h5>
+                <span>Ürünleri keşfet <i class="bi bi-arrow-right"></i></span>
+            </a>
+        </div>
+
+        <!-- Antibiyotik -->
+        <div class="col-6 col-md-4 col-lg-3">
+            <a asp-controller="Ilaclar" asp-action="Index"
+               asp-route-kategoriId="4"
+               class="category-card category-green">
+                <div class="category-icon">
+                    <i class="bi bi-capsule-pill"></i>
+                </div>
+                <h5>Antibiyotik</h5>
+                <span>Ürünleri keşfet <i class="bi bi-arrow-right"></i></span>
+            </a>
+        </div>
+
+        <!-- Dermatoloji -->
+        <div class="col-6 col-md-4 col-lg-3">
+            <a asp-controller="Ilaclar" asp-action="Index"
+               asp-route-kategoriId="5"
+               class="category-card category-pink">
+                <div class="category-icon">
+                    <i class="bi bi-droplet-half"></i>
+                </div>
+                <h5>Dermatoloji</h5>
+                <span>Ürünleri keşfet <i class="bi bi-arrow-right"></i></span>
+            </a>
+        </div>
+
+        <!-- Anne ve Bebek -->
+        <div class="col-6 col-md-4 col-lg-3">
+            <a asp-controller="Ilaclar" asp-action="Index"
+               asp-route-kategoriId="6"
+               class="category-card category-peach">
+                <div class="category-icon">
+                    <i class="bi bi-balloon-heart"></i>
+                </div>
+                <h5>Anne ve Bebek</h5>
+                <span>Ürünleri keşfet <i class="bi bi-arrow-right"></i></span>
+            </a>
+        </div>
+
+        <!-- Medikal Ürünler -->
+        <div class="col-6 col-md-4 col-lg-3">
+            <a asp-controller="Ilaclar" asp-action="Index"
+               asp-route-kategoriId="8"
+               class="category-card category-teal">
+                <div class="category-icon">
+                    <i class="bi bi-clipboard2-pulse"></i>
+                </div>
+                <h5>Medikal Ürünler</h5>
+                <span>Ürünleri keşfet <i class="bi bi-arrow-right"></i></span>
+            </a>
+        </div>
+
+    </div>
+</section>
+
+<!-- İSTATİSTİKLER -->
+<section class="container py-3">
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="bg-white rounded-4 shadow-sm p-4 h-100 d-flex align-items-center gap-3">
+                <div class="rounded-4 p-3"
+                     style="background:#f0e8ff; color:#7040bd;">
+                    <i class="bi bi-capsule fs-2"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0">@Model.IlacSayisi</h3>
+                    <span class="text-secondary">Ürün çeşidi</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="bg-white rounded-4 shadow-sm p-4 h-100 d-flex align-items-center gap-3">
+                <div class="rounded-4 p-3"
+                     style="background:#e9f8f0; color:#24945b;">
+                    <i class="bi bi-hospital fs-2"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0">@Model.EczaneSayisi</h3>
+                    <span class="text-secondary">Kayıtlı eczane</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- HIZLI ERİŞİM -->
+<section class="container py-5">
+    <div class="text-center mb-4">
+        <span class="text-uppercase fw-semibold"
+              style="color:#8052c8; letter-spacing:2px;">
+            FarmaGo Yanınızda
+        </span>
+        <h2 class="fw-bold mt-2">İhtiyacınız olan her şey burada</h2>
+        <p class="text-secondary">
+            Sağlık ihtiyaçlarınıza birkaç adımda ulaşın.
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="h-100 p-4 rounded-4 shadow-sm bg-white text-center">
+                <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                     style="width:70px;height:70px;background:#f1eaff;color:#7040bd;">
+                    <i class="bi bi-geo-alt fs-2"></i>
+                </div>
+                <h5 class="fw-bold">En Yakın Eczane</h5>
+                <p class="text-secondary">
+                    Konumunuza yakın eczaneleri kolayca keşfedin.
+                </p>
+                <a asp-controller="Eczaneler"
+                   asp-action="Index"
+                   class="text-decoration-none fw-semibold"
+                   style="color:#7040bd;">
+                    Eczaneleri Gör <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="h-100 p-4 rounded-4 shadow-sm bg-white text-center">
+                <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                     style="width:70px;height:70px;background:#e9f8f0;color:#24945b;">
+                    <i class="bi bi-qr-code-scan fs-2"></i>
+                </div>
+                <h5 class="fw-bold">QR ile Reçete</h5>
+                <p class="text-secondary">
+                    Reçetenizdeki QR kodu kullanarak işlemlerinizi kolaylaştırın.
+                </p>
+                <a asp-controller="Receteler"
+                   asp-action="KodGir"
+                   class="text-decoration-none fw-semibold"
+                   style="color:#7040bd;">
+                    Reçete Sorgula <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="h-100 p-4 rounded-4 shadow-sm bg-white text-center">
+                <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                     style="width:70px;height:70px;background:#fff1e8;color:#e68a43;">
+                    <i class="bi bi-box-seam fs-2"></i>
+                </div>
+                <h5 class="fw-bold">Stok Kontrolü</h5>
+                <p class="text-secondary">
+                    Aradığınız ürünlerin stok durumunu kolayca inceleyin.
+                </p>
+                <a asp-controller="Ilaclar"
+                   asp-action="Index"
+                   class="text-decoration-none fw-semibold"
+                   style="color:#7040bd;">
+                    Ürünleri İncele <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- REÇETE ALANI -->
+<section class="container py-3">
+    <div class="rounded-5 p-4 p-lg-5"
+         style="background:linear-gradient(120deg,#f3edff,#faf7ff);">
+
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="fw-semibold" style="color:#8052c8;">
+                    KOLAY VE HIZLI
+                </span>
+
+                <h2 class="fw-bold mt-2">
+                    Reçeteniz mi var?
+                </h2>
+
+                <p class="text-secondary fs-5">
+                    Reçetenizi yükleyin veya reçete kodunuzu girin.
+                    İhtiyacınız olan ilaçlara ulaşmayı kolaylaştıralım.
+                </p>
 
                 @if (User.IsInRole("Musteri"))
                 {
-                    <div class="d-flex flex-wrap gap-2">
-                        <a asp-controller="Receteler" asp-action="Yukle" class="btn btn-success">Reçete yükle</a>
-                        <a asp-controller="Receteler" asp-action="KodGir" class="btn btn-outline-success">Kod / QR ile ekle</a>
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <a asp-controller="Receteler"
+                           asp-action="Yukle"
+                           class="btn btn-lg text-white rounded-3 px-4"
+                           style="background:#7040bd;">
+                            <i class="bi bi-cloud-arrow-up me-2"></i>
+                            Reçete Yükle
+                        </a>
+
+                        <a asp-controller="Receteler"
+                           asp-action="KodGir"
+                           class="btn btn-lg btn-outline-secondary rounded-3 px-4">
+                            <i class="bi bi-qr-code me-2"></i>
+                            Reçete Kodu Gir
+                        </a>
                     </div>
                 }
-                else if (User.Identity?.IsAuthenticated != true)
+                else if (!User.Identity.IsAuthenticated)
                 {
-                    <p class="small mb-2">Reçete eklemek için giriş yapmalısın.</p>
-                    <div class="d-flex flex-wrap gap-2">
-                        <a asp-controller="Hesap" asp-action="Giris" class="btn btn-success">Giriş yap</a>
-                        <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-outline-success">Kayıt ol</a>
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <a asp-controller="Hesap"
+                           asp-action="Giris"
+                           class="btn btn-lg text-white rounded-3 px-4"
+                           style="background:#7040bd;">
+                            Giriş Yap
+                        </a>
+
+                        <a asp-controller="Hesap"
+                           asp-action="Kayit"
+                           class="btn btn-lg btn-outline-secondary rounded-3 px-4">
+                            Kayıt Ol
+                        </a>
                     </div>
                 }
                 else
                 {
-                    <p class="small text-muted mb-0">Reçete yükleme müşteri hesaplarına özeldir.</p>
+                    <p class="text-secondary mt-3 mb-0">
+                        Reçete yükleme işlemi müşteri hesabıyla yapılabilir.
+                    </p>
                 }
             </div>
-        </div>
-    </div>
 
-    <div class="col-lg-7">
-        <div class="card shadow-sm h-100">
-            <div class="card-body p-4">
-                <h4 class="mb-3">Nasıl çalışır?</h4>
-
-                <div class="d-flex gap-3 mb-3">
-                    <span class="adim-no">1</span>
-                    <div>
-                        <strong>Ara ya da reçeteni ekle</strong>
-                        <div class="small text-muted">İlacını ara, reçeteni dosya, kod ya da QR ile yükle.</div>
-                    </div>
-                </div>
-                <div class="d-flex gap-3 mb-3">
-                    <span class="adim-no">2</span>
-                    <div>
-                        <strong>Eczaneni seç</strong>
-                        <div class="small text-muted">İlaçların stokta olduğu yakın eczaneleri gör, sepetine ekle.</div>
-                    </div>
-                </div>
-                <div class="d-flex gap-3">
-                    <span class="adim-no">3</span>
-                    <div>
-                        <strong>Siparişini takip et</strong>
-                        <div class="small text-muted">Hazırlanıyor, kuryeye verildi, teslim edildi adımlarını izle.</div>
-                    </div>
+            <div class="col-lg-4 text-center">
+                <div class="rounded-circle d-inline-flex align-items-center justify-content-center"
+                     style="width:150px;height:150px;background:#e8dcff;color:#7040bd;">
+                    <i class="bi bi-file-earmark-medical"
+                       style="font-size:75px;"></i>
                 </div>
             </div>
         </div>
     </div>
-</div>
+</section>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="mb-0">Öne çıkan eczaneler</h3>
-    <a asp-controller="Eczaneler" asp-action="Index">Tüm eczaneleri gör</a>
-</div>
+<!-- NASIL ÇALIŞIR -->
+<section class="container py-5">
+    <div class="text-center mb-5">
+        <span class="fw-semibold text-uppercase"
+              style="color:#8052c8;letter-spacing:2px;">
+            Üç Kolay Adım
+        </span>
+        <h2 class="fw-bold mt-2">FarmaGo nasıl çalışır?</h2>
+        <p class="text-secondary">
+            Sağlık ihtiyaçlarınıza ulaşmak artık çok daha kolay.
+        </p>
+    </div>
 
-<div class="row row-cols-1 row-cols-md-3 g-3 mb-4">
-    @foreach (var e in Model.OneCikanEczaneler)
-    {
-        <div class="col">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h5 class="card-title">@e.Ad</h5>
-                    <p class="mb-1 small">@e.AcikAdres</p>
-                    <p class="mb-2 small text-muted">@e.Telefon</p>
-                    <span class="badge bg-light text-success border">@e.IlacCesidi çeşit ilaç stokta</span>
+    <div class="row g-4 text-center">
+        <div class="col-md-4">
+            <div class="p-4">
+                <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3"
+                     style="width:75px;height:75px;background:#f1eaff;color:#7040bd;">
+                    <i class="bi bi-search fs-2"></i>
                 </div>
+                <h5 class="fw-bold">1. Ürününüzü Bulun</h5>
+                <p class="text-secondary">
+                    İhtiyacınız olan ilaç veya sağlık ürününü arayın.
+                </p>
             </div>
         </div>
-    }
-</div>
+
+        <div class="col-md-4">
+            <div class="p-4">
+                <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3"
+                     style="width:75px;height:75px;background:#e9f8f0;color:#24945b;">
+                    <i class="bi bi-cart-check fs-2"></i>
+                </div>
+                <h5 class="fw-bold">2. Siparişinizi Oluşturun</h5>
+                <p class="text-secondary">
+                    Uygun eczaneyi seçerek sipariş sürecinizi başlatın.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="p-4">
+                <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3"
+                     style="width:75px;height:75px;background:#fff1e8;color:#e68a43;">
+                    <i class="bi bi-truck fs-2"></i>
+                </div>
+                <h5 class="fw-bold">3. Kapınızda Teslim</h5>
+                <p class="text-secondary">
+                    Siparişinizin teslimat sürecini takip edin.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ÖNE ÇIKAN ECZANELER -->
+<section class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <span class="fw-semibold" style="color:#8052c8;">
+                ECZANELERİ KEŞFEDİN
+            </span>
+            <h2 class="fw-bold mt-2 mb-0">Öne Çıkan Eczaneler</h2>
+        </div>
+
+        <a asp-controller="Eczaneler"
+           asp-action="Index"
+           class="text-decoration-none fw-semibold"
+           style="color:#7040bd;">
+            Tüm Eczaneler <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="row g-4">
+        @if (Model.OneCikanEczaneler != null &&
+             Model.OneCikanEczaneler.Any())
+        {
+            @foreach (var eczane in Model.OneCikanEczaneler)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card border-0 shadow-sm rounded-4 h-100">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <div class="rounded-3 d-flex align-items-center justify-content-center"
+                                     style="width:55px;height:55px;background:#f1eaff;color:#7040bd;">
+                                    <i class="bi bi-hospital fs-3"></i>
+                                </div>
+
+                                <div>
+                                    <h5 class="fw-bold mb-1">@eczane.Ad</h5>
+                                    <span class="text-secondary small">
+                                        <i class="bi bi-geo-alt"></i>
+                                        @eczane.AcikAdres
+                                    </span>
+                                </div>
+                            </div>
+
+                            <hr />
+
+                            <div class="d-flex justify-content-between text-secondary small mb-3">
+                                <span>
+                                    <i class="bi bi-telephone me-1"></i>
+                                    @eczane.Telefon
+                                </span>
+
+                                <span>
+                                    <i class="bi bi-capsule me-1"></i>
+                                    @eczane.IlacCesidi ürün
+                                </span>
+                            </div>
+
+                            <a asp-controller="Eczaneler"
+                               asp-action="Index"
+                               class="btn btn-outline-secondary w-100 rounded-3">
+                                Eczaneleri İncele
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12">
+                <div class="text-center bg-light rounded-4 p-5">
+                    <i class="bi bi-hospital fs-1"
+                       style="color:#8052c8;"></i>
+                    <p class="text-secondary mt-3 mb-0">
+                        Henüz öne çıkan eczane bulunmuyor.
+                    </p>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- POPÜLER ÜRÜNLER -->
+<section class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <span class="fw-semibold" style="color:#8052c8;">
+                SAĞLIK ÜRÜNLERİNİ KEŞFEDİN
+            </span>
+            <h2 class="fw-bold mt-2 mb-0">Popüler Ürünler</h2>
+            <p class="text-secondary mt-2 mb-0">
+                Eczanelerimizde bulunan ürünleri inceleyin.
+            </p>
+        </div>
+
+        <a asp-controller="Ilaclar"
+           asp-action="Index"
+           class="text-decoration-none fw-semibold"
+           style="color:#7040bd;">
+            Tüm Ürünler <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="row g-4">
+        @if (Model.OneCikanUrunler != null &&
+             Model.OneCikanUrunler.Any())
+        {
+            @foreach (var urun in Model.OneCikanUrunler)
+            {
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="card product-card border-0 shadow-sm rounded-4 h-100">
+
+                        <a asp-controller="Ilaclar"
+                           asp-action="Detay"
+                           asp-route-id="@urun.Id"
+                           class="text-decoration-none">
+
+                            <div class="product-image-wrapper">
+                                @await Html.PartialAsync(
+                                    "_IlacGorsel",
+                                    new FarmaGo.ViewModels.IlacGorselModel(
+                                        urun.GorselYolu,
+                                        urun.Ad,
+                                        "ilac-gorsel"
+                                    )
+                                )
+                            </div>
+                        </a>
+
+                        <div class="card-body d-flex flex-column p-3">
+                            <span class="product-category">
+                                @urun.KategoriAdi
+                            </span>
+
+                            <a asp-controller="Ilaclar"
+                               asp-action="Detay"
+                               asp-route-id="@urun.Id"
+                               class="text-decoration-none text-dark">
+
+                                <h6 class="fw-bold mt-2 mb-2 product-name">
+                                    @urun.Ad
+                                </h6>
+                            </a>
+
+                            <div class="mt-auto">
+                                <div class="product-stock mb-2">
+                                    <i class="bi bi-check-circle-fill me-1"></i>
+                                    @urun.StoktaBulunanEczaneSayisi eczanede mevcut
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="product-price">
+                                        @urun.Fiyat.ToString("N2") ₺
+                                    </span>
+
+                                    <a asp-controller="Ilaclar"
+                                       asp-action="Detay"
+                                       asp-route-id="@urun.Id"
+                                       class="btn btn-sm product-detail-btn rounded-3">
+                                        İncele
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12">
+                <div class="text-center bg-light rounded-4 p-5">
+                    <i class="bi bi-box-seam fs-1"
+                       style="color:#8052c8;"></i>
+                    <p class="text-secondary mt-3 mb-0">
+                        Şu anda listelenecek stokta ürün bulunmuyor.
+                    </p>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- GÜVEN VE HİZMET ALANI -->
+<section class="container py-5">
+    <div class="rounded-5 p-4 p-lg-5"
+         style="background:linear-gradient(120deg,#f5f0ff,#fbf9ff);">
+
+        <div class="text-center mb-5">
+            <span class="fw-semibold text-uppercase"
+                  style="color:#8052c8;letter-spacing:2px;">
+                FARMAGO GÜVENCESİYLE
+            </span>
+
+            <h2 class="fw-bold mt-2">
+                Sağlık ihtiyaçlarınız için kolaylık
+            </h2>
+
+            <p class="text-secondary mb-0">
+                Aradığınız ürünlere ve eczane bilgilerine tek bir yerden ulaşın.
+            </p>
+        </div>
+
+        <div class="row g-4 text-center">
+
+            <!-- Reçete İşlemleri -->
+            <div class="col-6 col-lg-3">
+                <div class="service-feature h-100 p-3">
+                    <div class="service-icon">
+                        <i class="bi bi-file-earmark-medical"></i>
+                    </div>
+
+                    <h6 class="fw-bold mt-3">
+                        Kolay Reçete İşlemleri
+                    </h6>
+
+                    <p class="text-secondary small mb-0">
+                        Reçetenizi yükleyin veya reçete kodunuzu girin.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Stok Bilgisi -->
+            <div class="col-6 col-lg-3">
+                <div class="service-feature h-100 p-3">
+                    <div class="service-icon">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+
+                    <h6 class="fw-bold mt-3">
+                        Stok Bilgisi
+                    </h6>
+
+                    <p class="text-secondary small mb-0">
+                        Ürünlerin hangi eczanelerde bulunduğunu inceleyin.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Eczane Keşfi -->
+            <div class="col-6 col-lg-3">
+                <div class="service-feature h-100 p-3">
+                    <div class="service-icon">
+                        <i class="bi bi-geo-alt"></i>
+                    </div>
+
+                    <h6 class="fw-bold mt-3">
+                        Eczaneleri Keşfedin
+                    </h6>
+
+                    <p class="text-secondary small mb-0">
+                        Eczanelerin adres ve iletişim bilgilerine ulaşın.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Ürün Bilgileri -->
+            <div class="col-6 col-lg-3">
+                <div class="service-feature h-100 p-3">
+                    <div class="service-icon">
+                        <i class="bi bi-capsule"></i>
+                    </div>
+
+                    <h6 class="fw-bold mt-3">
+                        Ürün Detayları
+                    </h6>
+
+                    <p class="text-secondary small mb-0">
+                        Ürünlerin fiyat, kategori ve açıklama bilgilerini inceleyin.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+

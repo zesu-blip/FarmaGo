@@ -1,89 +1,194 @@
 ﻿@model FarmaGo.ViewModels.IlacListeViewModel
+
 @{
     ViewData["Title"] = "İlaçlar";
 }
 
-<h2 class="mb-3">İlaçlar</h2>
+<div class="ilaclar-page">
 
-<form method="get" class="card shadow-sm mb-4">
-    <div class="card-body">
-        <div class="row g-2 align-items-end">
-            <div class="col-lg-4">
-                <label for="arama" class="form-label small mb-1">İlaç adı</label>
-                <input type="text" id="arama" name="arama" value="@Model.Arama" class="form-control" placeholder="İlaç adı ara..." />
+    <div class="ilaclar-header">
+        <div>
+            <span class="ilaclar-eyebrow">
+                <i class="bi bi-capsule"></i> FarmaGo Ürün Koleksiyonu
+            </span>
+            <h2>İlaçlar ve Sağlık Ürünleri</h2>
+            <p>İhtiyacınız olan ürünleri kolayca keşfedin.</p>
+        </div>
+
+        <div class="ilaclar-header-icon">
+            <i class="bi bi-prescription2"></i>
+        </div>
+    </div>
+
+    <form method="get" class="ilaclar-filter-card">
+        <div class="ilaclar-filter-heading">
+            <div>
+                <i class="bi bi-sliders"></i>
+                <strong>Ürünleri filtrele</strong>
             </div>
+            @if (Model.FiltreVar)
+            {
+                <a asp-action="Index" class="ilaclar-clear-filter">
+                    <i class="bi bi-x-circle"></i> Filtreleri temizle
+                </a>
+            }
+        </div>
+
+        <div class="row g-3 align-items-end">
+            <div class="col-lg-4">
+                <label for="arama" class="form-label">İlaç adı</label>
+                <div class="ilaclar-input-wrapper">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="arama" name="arama"
+                           value="@Model.Arama"
+                           class="form-control"
+                           placeholder="Ürün adı ara..." />
+                </div>
+            </div>
+
             <div class="col-md-6 col-lg-3">
-                <label for="kategoriId" class="form-label small mb-1">Kategori</label>
+                <label for="kategoriId" class="form-label">Kategori</label>
                 <select id="kategoriId" name="kategoriId" class="form-select">
                     <option value="">Tüm kategoriler</option>
                     @foreach (var k in Model.Kategoriler)
                     {
-                        <option value="@k.Id" selected="@(Model.KategoriId == k.Id)">@k.Ad</option>
+                        <option value="@k.Id" selected="@(Model.KategoriId == k.Id)">
+                            @k.Ad
+                        </option>
                     }
                 </select>
             </div>
+
             <div class="col-md-6 col-lg-3">
-                <label for="receteGerekli" class="form-label small mb-1">Reçete durumu</label>
+                <label for="receteGerekli" class="form-label">Reçete durumu</label>
                 <select id="receteGerekli" name="receteGerekli" class="form-select">
                     <option value="">Tümü</option>
                     <option value="true" selected="@(Model.ReceteGerekli == true)">Reçeteli</option>
                     <option value="false" selected="@(Model.ReceteGerekli == false)">Reçetesiz</option>
                 </select>
             </div>
+
             <div class="col-lg-2 d-grid">
-                <button type="submit" class="btn btn-success">Filtrele</button>
+                <button type="submit" class="ilaclar-filter-btn">
+                    <i class="bi bi-funnel"></i> Filtrele
+                </button>
             </div>
         </div>
 
-        <div class="d-flex justify-content-between align-items-center mt-3">
+        <div class="ilaclar-stock-filter">
             <div class="form-check mb-0">
-                <input class="form-check-input" type="checkbox" id="sadeceStokta" name="sadeceStokta" value="true"
+                <input class="form-check-input" type="checkbox"
+                       id="sadeceStokta" name="sadeceStokta" value="true"
                        checked="@Model.SadeceStokta" />
-                <label class="form-check-label" for="sadeceStokta">Sadece stokta olanlar</label>
+                <label class="form-check-label" for="sadeceStokta">
+                    <i class="bi bi-check-circle"></i> Sadece stokta olanlar
+                </label>
             </div>
-
-            @if (Model.FiltreVar)
-            {
-                <a asp-action="Index" class="small">Filtreleri temizle</a>
-            }
         </div>
+    </form>
+
+    <div class="ilaclar-results">
+        <div>
+            <h5>Ürünlerimizi keşfedin</h5>
+            <p>Aradığınız sağlık ürününü kolayca bulun.</p>
+        </div>
+
+        <span class="ilaclar-result-count">
+            <i class="bi bi-grid"></i>
+            @Model.Ilaclar.Count ürün listeleniyor
+        </span>
     </div>
-</form>
 
-<p class="text-muted small">@Model.Ilaclar.Count ilaç listeleniyor</p>
-
-@if (!Model.Ilaclar.Any())
-{
-    <div class="alert alert-info">Aradığınız ilaç bulunamadı.</div>
-}
-
-<div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3">
-    @foreach (var ilac in Model.Ilaclar)
+    @if (!Model.Ilaclar.Any())
     {
-        <div class="col">
-            <div class="card h-100 shadow-sm">
-                @await Html.PartialAsync("_IlacGorsel", new FarmaGo.ViewModels.IlacGorselModel(ilac.GorselYolu, ilac.Ad, "ilac-gorsel"))
-                <div class="card-body">
-                    <span class="badge bg-light text-success border mb-2">@ilac.KategoriAdi</span>
-                    <h5 class="card-title">@ilac.Ad</h5>
-                    <p class="card-text text-muted small">@ilac.Aciklama</p>
-                    <p class="fw-bold mb-2">@ilac.Fiyat.ToString("N2") ₺</p>
-                    <span class="badge @ilac.StokRenk">@ilac.StokYazisi</span>
-                    @if (ilac.ReceteGerekliMi)
-                    {
-                        <span class="badge bg-secondary">Reçete gerekli</span>
-                    }
-                    @if (ilac.StoktaVar)
-                    {
-                        <p class="small text-muted mt-2 mb-0">@ilac.EczaneSayisi eczanede mevcut</p>
-                    }
-                    <a asp-action="Detay" asp-route-id="@ilac.Id" class="btn btn-outline-success btn-sm mt-3">Detay</a>
-                    @if (User.IsInRole("Eczaci"))
-                    {
-                        <a asp-controller="EczaciPaneli" asp-action="Index" class="btn btn-outline-secondary btn-sm mt-3">Stoğu yönet</a>
-                    }
+        <div class="ilaclar-empty">
+            <i class="bi bi-search"></i>
+            <h4>Aradığınız ürün bulunamadı</h4>
+            <p>Farklı bir ürün adı veya filtre deneyebilirsiniz.</p>
+            <a asp-action="Index" class="ilaclar-filter-btn">
+                Tüm ürünleri göster
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4 ilaclar-grid">
+            @foreach (var ilac in Model.Ilaclar)
+            {
+                <div class="col">
+                    <div class="card ilac-product-card h-100">
+
+                        <div class="ilac-product-image">
+                            @await Html.PartialAsync(
+                                "_IlacGorsel",
+                                new FarmaGo.ViewModels.IlacGorselModel(
+                                    ilac.GorselYolu,
+                                    ilac.Ad,
+                                    "ilac-gorsel"
+                                )
+                            )
+                        </div>
+
+                        <div class="card-body d-flex flex-column">
+                            <div class="ilac-product-category">
+                                <i class="bi bi-tag"></i>
+                                @ilac.KategoriAdi
+                            </div>
+
+                            <h5 class="ilac-product-title">@ilac.Ad</h5>
+
+                            <p class="ilac-product-description">
+                                @ilac.Aciklama
+                            </p>
+
+                            <div class="ilac-product-price">
+                                @ilac.Fiyat.ToString("N2") ₺
+                            </div>
+
+                            <div class="ilac-product-badges">
+                                <span class="badge @ilac.StokRenk">
+                                    @ilac.StokYazisi
+                                </span>
+
+                                @if (ilac.ReceteGerekliMi)
+                                {
+                                    <span class="badge bg-secondary">
+                                        <i class="bi bi-file-earmark-medical"></i>
+                                        Reçete gerekli
+                                    </span>
+                                }
+                            </div>
+
+                            @if (ilac.StoktaVar)
+                            {
+                                <p class="ilac-product-pharmacy">
+                                    <i class="bi bi-shop"></i>
+                                    @ilac.EczaneSayisi eczanede mevcut
+                                </p>
+                            }
+
+                            <div class="ilac-product-actions mt-auto">
+                                <a asp-action="Detay"
+                                   asp-route-id="@ilac.Id"
+                                   class="ilac-detail-btn">
+                                    Detayları incele
+                                    <i class="bi bi-arrow-right"></i>
+                                </a>
+
+                                @if (User.IsInRole("Eczaci"))
+                                {
+                                    <a asp-controller="EczaciPaneli"
+                                       asp-action="Index"
+                                       class="ilac-stock-btn">
+                                        <i class="bi bi-box-seam"></i>
+                                        Stoğu yönet
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
+            }
         </div>
     }
 </div>

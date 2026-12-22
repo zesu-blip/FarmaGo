@@ -1,80 +1,240 @@
 ﻿@model FarmaGo.ViewModels.EczaneListeViewModel
+
 @{
     ViewData["Title"] = "Eczaneler";
 }
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0">Eczaneler</h2>
-    <button type="button" class="btn btn-success" onclick="konumumuKullan()">Konumumu kullan</button>
-</div>
+<div class="container py-4 pharmacy-page">
 
-@if (Model.DemoKonum)
-{
-    <div class="alert alert-secondary">
-        Şu an demo bir konuma göre sıralanıyor. Gerçek konumunu kullanmak için "Konumumu kullan" düğmesine bas.
+    <!-- SAYFA BAŞLIĞI -->
+    <div class="pharmacy-heading mb-4">
+        <div>
+            <span class="pharmacy-eyebrow">
+                <i class="bi bi-geo-alt-fill me-1"></i>
+                FARMAGO ECZANE REHBERİ
+            </span>
+
+            <h2 class="fw-bold mt-2 mb-2">Size en yakın eczaneler</h2>
+
+            <p class="text-secondary mb-0">
+                Konumunuza yakın eczaneleri harita üzerinden keşfedin.
+            </p>
+        </div>
+
+        <button type="button"
+                class="btn pharmacy-location-btn"
+                onclick="konumumuKullan()">
+            <i class="bi bi-crosshair me-2"></i>
+            Konumumu kullan
+        </button>
     </div>
-}
-else
-{
-    <div class="alert alert-success">Eczaneler konumuna göre yakından uzağa sıralandı.</div>
-}
 
-<div id="konumHata" class="alert alert-warning d-none"></div>
-
-<div id="harita" class="rounded shadow-sm mb-4" style="height: 400px;"></div>
-
-<div class="row row-cols-1 row-cols-md-2 g-3">
-    @foreach (var eczane in Model.Eczaneler)
+    <!-- KONUM BİLGİSİ -->
+    @if (Model.DemoKonum)
     {
-        <div class="col">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <h5 class="card-title">@eczane.Ad</h5>
-                        <span class="badge bg-success">@eczane.UzaklikKm.ToString("N1") km</span>
-                    </div>
-                    <p class="mb-1 small">@eczane.AcikAdres</p>
-                    <p class="mb-0 small text-muted">@eczane.Telefon</p>
-                </div>
+        <div class="pharmacy-notice demo-notice mb-4">
+            <i class="bi bi-info-circle-fill"></i>
+            <div>
+                <strong>Yakınınızdaki eczaneler</strong>
+                <p class="mb-0">
+                    Eczaneler örnek bir konuma göre sıralanıyor.
+                    Kendi konumunu kullanmak için yukarıdaki konum düğmesine basabilirsin.
+                </p>
             </div>
         </div>
     }
+    else
+    {
+        <div class="pharmacy-notice success-notice mb-4">
+            <i class="bi bi-check-circle-fill"></i>
+            <div>
+                <strong>Konumun başarıyla alındı</strong>
+                <p class="mb-0">
+                    Eczaneler sana olan uzaklıklarına göre sıralandı.
+                </p>
+            </div>
+        </div>
+    }
+
+    <div id="konumHata" class="alert alert-warning d-none"></div>
+
+    <!-- ECZANE SAYISI -->
+    <div class="pharmacy-count mb-3">
+        <div class="d-flex align-items-center gap-2">
+            <div class="pharmacy-count-icon">
+                <i class="bi bi-hospital"></i>
+            </div>
+            <div>
+                <strong>@Model.Eczaneler.Count() eczane</strong>
+                <div class="text-secondary small">Listelenen eczaneler</div>
+            </div>
+        </div>
+
+        <span class="pharmacy-sort-label">
+            <i class="bi bi-sort-down me-1"></i>
+            Yakından uzağa
+        </span>
+    </div>
+
+    <!-- HARİTA VE ECZANE LİSTESİ -->
+    <div class="row g-4 align-items-stretch">
+
+        <!-- HARİTA -->
+        <div class="col-lg-7">
+            <div class="pharmacy-map-card h-100">
+                <div class="pharmacy-map-heading">
+                    <div>
+                        <h5 class="fw-bold mb-1">Eczane haritası</h5>
+                        <p class="text-secondary small mb-0">
+                            Haritadaki işaretçilere tıklayarak eczaneleri inceleyebilirsin.
+                        </p>
+                    </div>
+
+                    <span class="map-live-icon">
+                        <i class="bi bi-map"></i>
+                    </span>
+                </div>
+
+                <div id="harita"></div>
+
+                <div class="map-legend">
+                    <span>
+                        <i class="legend-dot user-dot"></i>
+                        Senin konumun
+                    </span>
+                    <span>
+                        <i class="legend-dot pharmacy-dot"></i>
+                        Eczaneler
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ECZANE KARTLARI -->
+        <div class="col-lg-5">
+            <div class="pharmacy-list-panel">
+
+                <div class="pharmacy-list-heading">
+                    <h5 class="fw-bold mb-1">Yakındaki eczaneler</h5>
+                    <p class="text-secondary small mb-0">
+                        Sana en yakın eczaneler burada.
+                    </p>
+                </div>
+
+                <div class="pharmacy-list">
+
+                    @if (Model.Eczaneler.Any())
+                    {
+                        var index = 0;
+
+                        @foreach (var eczane in Model.Eczaneler)
+                        {
+                            <div class="pharmacy-card"
+                                 id="eczane-@index"
+                                 onclick="eczaneSec(@index)">
+
+                                <div class="pharmacy-card-top">
+                                    <div class="pharmacy-card-icon">
+                                        <i class="bi bi-hospital"></i>
+                                    </div>
+
+                                    <span class="pharmacy-distance">
+                                        <i class="bi bi-geo-alt-fill me-1"></i>
+                                        @eczane.UzaklikKm.ToString("N1") km
+                                    </span>
+                                </div>
+
+                                <h6 class="fw-bold mt-3 mb-2">
+                                    @eczane.Ad
+                                </h6>
+
+                                <p class="pharmacy-address">
+                                    <i class="bi bi-geo-alt me-2"></i>
+                                    @eczane.AcikAdres
+                                </p>
+
+                                <div class="pharmacy-card-footer">
+                                    <span>
+                                        <i class="bi bi-telephone me-1"></i>
+                                        @eczane.Telefon
+                                    </span>
+
+                                    <span class="pharmacy-detail">
+                                        Haritada göster
+                                        <i class="bi bi-arrow-up-right ms-1"></i>
+                                    </span>
+                                </div>
+
+                            </div>
+
+                            index++;
+                        }
+                    }
+                    else
+                    {
+                        <div class="pharmacy-empty">
+                            <i class="bi bi-hospital"></i>
+                            <h6>Henüz eczane bulunamadı</h6>
+                            <p class="text-secondary small mb-0">
+                                Bu konum için listelenecek eczane bulunmuyor.
+                            </p>
+                        </div>
+                    }
+
+                </div>
+            </div>
+        </div>
+
+    </div>
 </div>
 
 @section Scripts {
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script>
-        // Sunucudan gelen veriler (sayılar nokta ile, JSON olarak yazılır)
-        var kullanici = [@Json.Serialize(Model.Enlem), @Json.Serialize(Model.Boylam)];
-        var eczaneler = @Json.Serialize(Model.Eczaneler.Select(e => new
-            {
-                ad = e.Ad,
-                        adres = e.AcikAdres,
-                        telefon = e.Telefon,
-                        enlem = e.Enlem,
-                        boylam = e.Boylam,
-                km = Math.Round(e.UzaklikKm, 1)
-            }));
 
-        // Haritayı oluştur
-        var harita = L.map('harita').setView(kullanici, 12);
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        var kullanici = [
+            @Json.Serialize(Model.Enlem),
+            @Json.Serialize(Model.Boylam)
+        ];
+
+        var eczaneler = @Json.Serialize(Model.Eczaneler.Select((e, index) => new
+        {
+            index = index,
+            ad = e.Ad,
+            adres = e.AcikAdres,
+            telefon = e.Telefon,
+            enlem = e.Enlem,
+            boylam = e.Boylam,
+            km = Math.Round(e.UzaklikKm, 1)
+        }));
+
+        var harita = L.map('harita');
 
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
             attribution: '&copy; OpenStreetMap katkıda bulunanlar'
         }).addTo(harita);
 
-        // Kullanıcının konumu: mavi daire
-        L.circleMarker(kullanici, { radius: 9, color: '#0d6efd', fillColor: '#0d6efd', fillOpacity: 0.8 })
-            .addTo(harita)
-            .bindPopup('Konumun');
+        // Kullanıcının konumu
+        L.circleMarker(kullanici, {
+            radius: 9,
+            color: '#ffffff',
+            weight: 3,
+            fillColor: '#7040bd',
+            fillOpacity: 1
+        })
+        .addTo(harita)
+        .bindPopup('Senin konumun');
 
         var noktalar = [kullanici];
+        var isaretciler = [];
 
-        // Her eczane için işaretçi
+        // Eczane işaretçileri
         eczaneler.forEach(function (e) {
+
             var kutu = document.createElement('div');
 
             var baslik = document.createElement('strong');
@@ -86,15 +246,62 @@ else
             kutu.appendChild(document.createElement('br'));
             kutu.appendChild(document.createTextNode(e.telefon + ' • ' + e.km + ' km'));
 
-            L.marker([e.enlem, e.boylam]).addTo(harita).bindPopup(kutu);
+            var marker = L.marker([e.enlem, e.boylam])
+                .addTo(harita)
+                .bindPopup(kutu);
+
+            marker.on('click', function () {
+                kartVurgula(e.index);
+            });
+
+            isaretciler[e.index] = marker;
             noktalar.push([e.enlem, e.boylam]);
         });
 
-        // Hepsi ekrana sığacak şekilde yakınlaştır
-        harita.fitBounds(noktalar, { padding: [30, 30] });
+        // Tüm noktaları haritaya sığdır
+        if (noktalar.length > 1) {
+            harita.fitBounds(noktalar, {
+                padding: [35, 35],
+                maxZoom: 14
+            });
+        } else {
+            harita.setView(kullanici, 13);
+        }
 
+        // Eczane kartına tıklanınca haritada göster
+        function eczaneSec(index) {
+
+            var marker = isaretciler[index];
+
+            if (!marker) return;
+
+            harita.flyTo(marker.getLatLng(), 16, {
+                duration: 0.8
+            });
+
+            marker.openPopup();
+            kartVurgula(index);
+        }
+
+        // Seçilen kartı belirginleştir
+        function kartVurgula(index) {
+
+            document.querySelectorAll('.pharmacy-card').forEach(function (kart) {
+                kart.classList.remove('selected');
+            });
+
+            var secilenKart = document.getElementById('eczane-' + index);
+
+            if (secilenKart) {
+                secilenKart.classList.add('selected');
+            }
+        }
+
+        // Gerçek konumu kullan
         function konumumuKullan() {
+
             var hata = document.getElementById("konumHata");
+
             hata.classList.add("d-none");
 
             if (!navigator.geolocation) {
@@ -104,14 +311,28 @@ else
             }
 
             navigator.geolocation.getCurrentPosition(
+
                 function (konum) {
+
                     var enlem = konum.coords.latitude.toFixed(6);
                     var boylam = konum.coords.longitude.toFixed(6);
-                    window.location.href = "/Eczaneler?enlem=" + enlem + "&boylam=" + boylam;
+
+                    window.location.href =
+                        "/Eczaneler?enlem=" + enlem + "&boylam=" + boylam;
                 },
+
                 function () {
-                    hata.textContent = "Konum alınamadı. Tarayıcıda konum iznini kontrol et.";
+
+                    hata.textContent =
+                        "Konumun alınamadı. Tarayıcı ayarlarından konum iznini kontrol edebilirsin.";
+
                     hata.classList.remove("d-none");
+                },
+
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
                 }
             );
         }
